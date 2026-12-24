@@ -1,17 +1,37 @@
 <?php
 
+use App\Http\Controllers\Admin\AgendaController;
+use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\ComplaintController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\OfficialController;
+use App\Http\Controllers\Admin\PublicDocumentController;
 use App\Http\Controllers\Admin\TerritoryController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VillageProfileController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PortalController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+// Portal Pemerintahan Desa (M2)
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/profil', [PortalController::class, 'profile'])->name('portal.profile');
+Route::get('/pemerintahan', [PortalController::class, 'government'])->name('portal.government');
+Route::get('/berita', [PortalController::class, 'articles'])->name('portal.articles.index');
+Route::get('/berita/{slug}', [PortalController::class, 'showArticle'])->name('portal.articles.show');
+Route::get('/agenda', [PortalController::class, 'agendas'])->name('portal.agendas');
+Route::get('/galeri', [PortalController::class, 'gallery'])->name('portal.gallery');
+Route::get('/informasi-publik', [PortalController::class, 'documents'])->name('portal.documents');
+Route::get('/informasi-publik/{document}/unduh', [PortalController::class, 'downloadDocument'])->name('portal.documents.download');
+Route::get('/pengaduan', [PortalController::class, 'complaints'])->name('portal.complaints');
+Route::post('/pengaduan', [PortalController::class, 'storeComplaint'])
+    ->middleware('throttle:5,1')
+    ->name('portal.complaints.store');
 
-// Preview kanal publik agar seluruh tautan navigasi M1 aktif (implementasi penuh di M3 & M6)
+// Preview kanal publik agar seluruh tautan navigasi aktif (implementasi penuh di M3, M5, & M6)
 Route::get('/pasar-umkm', fn () => Inertia::render('Public/ChannelPlaceholder', [
     'channel' => 'Pasar UMKM',
     'description' => 'Sarana promosi dan katalog produk unggulan warga Desa Babakanmulya dengan pemesanan langsung melalui WhatsApp pemilik usaha.',
@@ -35,6 +55,30 @@ Route::get('/kdmp', fn () => Inertia::render('Public/ChannelPlaceholder', [
     'manageUrl' => '/kdmp/kelola',
     'manageLabel' => 'Kelola KDMP',
 ]))->name('kdmp.index');
+
+Route::get('/statistik', fn () => Inertia::render('Public/ChannelPlaceholder', [
+    'channel' => 'Statistik Demografi Desa',
+    'description' => 'Grafik dan tabel statistik kependudukan real-time berdasarkan kelompok umur, pendidikan, pekerjaan, agama, dan wilayah dusun.',
+    'milestone' => 'Milestone 5 (M5)',
+    'manageUrl' => null,
+    'manageLabel' => null,
+]))->name('portal.statistics');
+
+Route::get('/apbdes', fn () => Inertia::render('Public/ChannelPlaceholder', [
+    'channel' => 'Transparansi APBDes',
+    'description' => 'Laporan transparansi anggaran pendapatan, belanja, dan pembiayaan desa beserta realisasinya.',
+    'milestone' => 'Milestone 5 (M5)',
+    'manageUrl' => null,
+    'manageLabel' => null,
+]))->name('portal.apbdes');
+
+Route::get('/pembangunan', fn () => Inertia::render('Public/ChannelPlaceholder', [
+    'channel' => 'Pembangunan Desa',
+    'description' => 'Daftar kegiatan pembangunan fisik desa lengkap dengan progres, sumber anggaran, dan dokumentasi lokasi.',
+    'milestone' => 'Milestone 5 (M5)',
+    'manageUrl' => null,
+    'manageLabel' => null,
+]))->name('portal.development');
 
 Route::get('/layanan-mandiri', fn () => Inertia::render('Public/ChannelPlaceholder', [
     'channel' => 'Layanan Mandiri Warga',
@@ -77,6 +121,38 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/wilayah/rt', [TerritoryController::class, 'storeRt'])->name('territories.rt.store');
             Route::put('/wilayah/rt/{rt}', [TerritoryController::class, 'updateRt'])->name('territories.rt.update');
             Route::delete('/wilayah/rt/{rt}', [TerritoryController::class, 'destroyRt'])->name('territories.rt.destroy');
+
+            // M2 CMS Publik & SOTK
+            Route::get('/perangkat-desa', [OfficialController::class, 'index'])->name('officials.index');
+            Route::post('/perangkat-desa', [OfficialController::class, 'store'])->name('officials.store');
+            Route::post('/perangkat-desa/{official}', [OfficialController::class, 'update'])->name('officials.update');
+            Route::delete('/perangkat-desa/{official}', [OfficialController::class, 'destroy'])->name('officials.destroy');
+
+            Route::get('/berita', [ArticleController::class, 'index'])->name('articles.index');
+            Route::post('/berita', [ArticleController::class, 'store'])->name('articles.store');
+            Route::post('/berita/kategori', [ArticleController::class, 'storeCategory'])->name('articles.categories.store');
+            Route::delete('/berita/kategori/{category}', [ArticleController::class, 'destroyCategory'])->name('articles.categories.destroy');
+            Route::post('/berita/{article}', [ArticleController::class, 'update'])->name('articles.update');
+            Route::delete('/berita/{article}', [ArticleController::class, 'destroy'])->name('articles.destroy');
+
+            Route::get('/agenda', [AgendaController::class, 'index'])->name('agendas.index');
+            Route::post('/agenda', [AgendaController::class, 'store'])->name('agendas.store');
+            Route::put('/agenda/{agenda}', [AgendaController::class, 'update'])->name('agendas.update');
+            Route::delete('/agenda/{agenda}', [AgendaController::class, 'destroy'])->name('agendas.destroy');
+
+            Route::get('/galeri', [GalleryController::class, 'index'])->name('gallery.index');
+            Route::post('/galeri', [GalleryController::class, 'store'])->name('gallery.store');
+            Route::post('/galeri/{galleryItem}', [GalleryController::class, 'update'])->name('gallery.update');
+            Route::delete('/galeri/{galleryItem}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
+
+            Route::get('/dokumen', [PublicDocumentController::class, 'index'])->name('documents.index');
+            Route::post('/dokumen', [PublicDocumentController::class, 'store'])->name('documents.store');
+            Route::post('/dokumen/{document}', [PublicDocumentController::class, 'update'])->name('documents.update');
+            Route::delete('/dokumen/{document}', [PublicDocumentController::class, 'destroy'])->name('documents.destroy');
+
+            Route::get('/pengaduan', [ComplaintController::class, 'index'])->name('complaints.index');
+            Route::put('/pengaduan/{complaint}', [ComplaintController::class, 'update'])->name('complaints.update');
+            Route::delete('/pengaduan/{complaint}', [ComplaintController::class, 'destroy'])->name('complaints.destroy');
 
             // Khusus Super Admin
             Route::middleware('role:super_admin')->group(function () {

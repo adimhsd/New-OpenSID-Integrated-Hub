@@ -2,18 +2,27 @@ import { Head, Link } from '@inertiajs/react';
 import {
     ArrowRight,
     Building2,
+    CalendarDays,
     FileText,
     Landmark,
     MapPin,
-    Phone,
+    MessageSquareWarning,
+    Newspaper,
     ShoppingBag,
     Store,
+    UsersRound,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import type { VillageProfile } from '@/types';
+import {
+    formatDateId,
+    type AgendaItem,
+    type ArticleItem,
+    type GalleryItemType,
+    type VillageProfile,
+} from '@/types';
 
 interface HomeProps {
     profile: VillageProfile;
@@ -21,23 +30,23 @@ interface HomeProps {
         dusun: number;
         rw: number;
         rt: number;
+        officials: number;
+        articles: number;
+        documents: number;
     };
-    dusuns: Array<{
-        id: number;
-        nama: string;
-        kepala_dusun_nama: string | null;
-        rws_count: number;
-        rts_count: number;
-    }>;
+    latestArticles: ArticleItem[];
+    upcomingAgendas: AgendaItem[];
+    officials: Array<{ id: number; name: string; jabatan: string; photo_url: string | null }>;
+    latestGallery: GalleryItemType[];
 }
 
 const pillars = [
     {
-        title: 'Portal Pemerintahan Desa',
-        description: 'Pusat informasi resmi, profil pemerintahan, transparansi anggaran, dan berita kegiatan desa.',
-        href: '#profil-desa',
+        title: 'Profil & Pemerintahan',
+        description: 'Visi misi, struktur organisasi perangkat desa, dokumen PPID, dan berita kegiatan resmi.',
+        href: '/profil',
         icon: Building2,
-        status: 'Aktif (M1)',
+        status: 'Aktif',
         badgeVariant: 'success' as const,
     },
     {
@@ -72,11 +81,25 @@ const pillars = [
         status: 'Tahap M3',
         badgeVariant: 'default' as const,
     },
+    {
+        title: 'Pengaduan Warga',
+        description: 'Sampaikan aspirasi, keluhan infrastruktur, atau saran dan pantau tindak lanjut lewat kode tiket.',
+        href: '/pengaduan',
+        icon: MessageSquareWarning,
+        status: 'Aktif',
+        badgeVariant: 'success' as const,
+    },
 ];
 
-export default function Home({ profile, stats, dusuns }: HomeProps) {
+export default function Home({
+    profile,
+    stats,
+    latestArticles,
+    upcomingAgendas,
+    officials,
+    latestGallery,
+}: HomeProps) {
     const villageFull = `${profile.sebutan_desa} ${profile.nama_desa}`;
-    const misiLines = (profile.misi ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
 
     return (
         <PublicLayout>
@@ -92,86 +115,65 @@ export default function Home({ profile, stats, dusuns }: HomeProps) {
                         <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
                             Transparansi Pemerintahan &amp; Penggerak Ekonomi {villageFull}
                         </h1>
-                        <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+                        <p className="mt-4 max-w-prose text-base leading-relaxed text-muted-foreground sm:text-lg">
                             {profile.tentang_desa ||
-                                `Platform terintegrasi Kecamatan ${profile.nama_kecamatan}, Kabupaten ${profile.nama_kabupaten} untuk informasi publik, pelayanan masyarakat, Pasar UMKM, BUMDes, dan Koperasi Desa Merah Putih.`}
+                                `Platform terintegrasi Kecamatan ${profile.nama_kecamatan}, Kabupaten ${profile.nama_kabupaten}.`}
                         </p>
                         <div className="mt-7 flex flex-wrap items-center gap-3">
                             <Button asChild size="lg">
-                                <Link href="/pasar-umkm">
-                                    Jelajahi Pasar UMKM
+                                <Link href="/pengaduan">
+                                    Sampaikan Pengaduan
                                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                                 </Link>
                             </Button>
                             <Button asChild size="lg" variant="outline">
-                                <Link href="/login">Masuk Panel Pengelola</Link>
+                                <Link href="/informasi-publik">Dokumen PPID</Link>
                             </Button>
                         </div>
                     </div>
 
-                    {/* Ringkasan Wilayah */}
-                    <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                        <Card>
-                            <CardContent className="flex items-center justify-between p-5">
-                                <div>
-                                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                        Jumlah {profile.sebutan_wilayah_dusun}
-                                    </p>
-                                    <p className="mt-1 font-heading text-3xl font-bold text-primary">
-                                        {stats.dusun}
-                                    </p>
-                                </div>
-                                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-accent text-primary">
-                                    <MapPin className="h-5 w-5" aria-hidden="true" />
-                                </div>
-                            </CardContent>
-                        </Card>
-                        <Card>
-                            <CardContent className="flex items-center justify-between p-5">
-                                <div>
-                                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                        Jumlah RW
-                                    </p>
-                                    <p className="mt-1 font-heading text-3xl font-bold text-primary">
-                                        {stats.rw}
-                                    </p>
-                                </div>
-                                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-accent text-primary">
-                                    <Building2 className="h-5 w-5" aria-hidden="true" />
-                                </div>
-                            </CardContent>
-                        </Card>
-                        <Card>
-                            <CardContent className="flex items-center justify-between p-5">
-                                <div>
-                                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                        Jumlah RT
-                                    </p>
-                                    <p className="mt-1 font-heading text-3xl font-bold text-primary">
-                                        {stats.rt}
-                                    </p>
-                                </div>
-                                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-accent text-primary">
-                                    <FileText className="h-5 w-5" aria-hidden="true" />
-                                </div>
-                            </CardContent>
-                        </Card>
+                    <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+                        {[
+                            { label: profile.sebutan_wilayah_dusun, value: stats.dusun, icon: MapPin },
+                            { label: 'RW / RT', value: `${stats.rw} / ${stats.rt}`, icon: Building2 },
+                            { label: 'Berita Terbit', value: stats.articles, icon: Newspaper },
+                            { label: 'Dokumen Publik', value: stats.documents, icon: FileText },
+                        ].map((s) => {
+                            const Icon = s.icon;
+                            return (
+                                <Card key={s.label}>
+                                    <CardContent className="flex items-center justify-between gap-2 p-4 sm:p-5">
+                                        <div>
+                                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                                                {s.label}
+                                            </p>
+                                            <p className="mt-1 font-heading text-2xl font-bold text-primary sm:text-3xl">
+                                                {s.value}
+                                            </p>
+                                        </div>
+                                        <div className="hidden h-10 w-10 items-center justify-center rounded-lg bg-accent text-primary sm:flex">
+                                            <Icon className="h-5 w-5" aria-hidden="true" />
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            );
+                        })}
                     </div>
                 </div>
             </section>
 
-            {/* 5 Pilar Terintegrasi */}
+            {/* Layanan Utama */}
             <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
                 <div className="max-w-2xl">
                     <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                        5 Pilar Layanan Terintegrasi
+                        Pilar Layanan Terintegrasi
                     </h2>
                     <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-                        Dibangun bertahap (*feature-by-feature*) dalam satu sistem yang ringan dan mudah diakses melalui ponsel maupun komputer.
+                        Akses informasi pemerintahan, keterbukaan dokumen, pengaduan warga, serta kanal ekonomi lokal desa.
                     </p>
                 </div>
 
-                <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {pillars.map((pillar) => {
                         const Icon = pillar.icon;
                         return (
@@ -185,9 +187,7 @@ export default function Home({ profile, stats, dusuns }: HomeProps) {
                                             <Badge variant={pillar.badgeVariant}>{pillar.status}</Badge>
                                         </div>
                                         <CardTitle className="group-hover:text-primary">{pillar.title}</CardTitle>
-                                        <CardDescription className="leading-relaxed">
-                                            {pillar.description}
-                                        </CardDescription>
+                                        <CardDescription className="leading-relaxed">{pillar.description}</CardDescription>
                                     </CardHeader>
                                 </Card>
                             </Link>
@@ -196,83 +196,164 @@ export default function Home({ profile, stats, dusuns }: HomeProps) {
                 </div>
             </section>
 
-            {/* Profil, Visi Misi & Wilayah */}
-            <section id="profil-desa" className="border-t border-border bg-card">
-                <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8">
-                    <div className="space-y-6">
-                        <div>
-                            <h2 className="font-heading text-2xl font-bold text-foreground">
-                                Visi &amp; Misi {villageFull}
-                            </h2>
-                            {profile.nama_kepala_desa && (
-                                <p className="mt-1 text-sm text-muted-foreground">
-                                    {profile.sebutan_kepala_desa}: <strong className="text-foreground">{profile.nama_kepala_desa}</strong>
-                                </p>
-                            )}
+            {/* Berita & Agenda */}
+            <section className="border-t border-border bg-card">
+                <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-3 lg:px-8">
+                    <div className="lg:col-span-2">
+                        <div className="mb-6 flex items-end justify-between gap-3">
+                            <div>
+                                <h2 className="font-heading text-2xl font-bold text-foreground">Berita Terbaru</h2>
+                                <p className="mt-1 text-sm text-muted-foreground">Kabar kegiatan &amp; pengumuman resmi desa.</p>
+                            </div>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/berita">Semua Berita</Link>
+                            </Button>
                         </div>
 
-                        {profile.visi && (
-                            <div className="rounded-xl border border-border bg-blue-50/60 p-5">
-                                <p className="text-xs font-semibold uppercase tracking-wide text-primary">Visi</p>
-                                <p className="mt-2 text-sm leading-relaxed text-foreground sm:text-base">{profile.visi}</p>
-                            </div>
-                        )}
-
-                        {misiLines.length > 0 && (
-                            <div>
-                                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Misi</p>
-                                <ul className="space-y-2 text-sm leading-relaxed text-foreground">
-                                    {misiLines.map((line, i) => (
-                                        <li key={i} className="rounded-lg border border-border bg-background px-4 py-2.5">
-                                            {line}
-                                        </li>
-                                    ))}
-                                </ul>
+                        {latestArticles.length === 0 ? (
+                            <p className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
+                                Belum ada berita yang dipublikasikan.
+                            </p>
+                        ) : (
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                {latestArticles.map((art) => (
+                                    <Link key={art.id} href={`/berita/${art.slug}`} className="group">
+                                        <Card className="flex h-full flex-col overflow-hidden transition-colors group-hover:border-primary/40">
+                                            {art.cover_url ? (
+                                                <img
+                                                    src={art.cover_url}
+                                                    alt={art.title}
+                                                    className="aspect-[16/9] w-full object-cover"
+                                                />
+                                            ) : (
+                                                <div className="flex aspect-[16/9] w-full items-center justify-center bg-muted text-muted-foreground">
+                                                    <Newspaper className="h-8 w-8 opacity-40" aria-hidden="true" />
+                                                </div>
+                                            )}
+                                            <CardHeader className="flex-1 p-4">
+                                                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                                                    {art.category && <Badge variant="default">{art.category.name}</Badge>}
+                                                    <span>{formatDateId(art.published_at)}</span>
+                                                </div>
+                                                <CardTitle className="mt-2 line-clamp-2 text-base group-hover:text-primary">
+                                                    {art.title}
+                                                </CardTitle>
+                                                {art.excerpt && (
+                                                    <CardDescription className="line-clamp-2 text-xs leading-relaxed">
+                                                        {art.excerpt}
+                                                    </CardDescription>
+                                                )}
+                                            </CardHeader>
+                                        </Card>
+                                    </Link>
+                                ))}
                             </div>
                         )}
                     </div>
 
-                    <div className="space-y-5">
-                        <h2 className="font-heading text-2xl font-bold text-foreground">
-                            Pembagian Wilayah Administratif
-                        </h2>
-                        <div className="space-y-3">
-                            {dusuns.map((dusun) => (
-                                <Card key={dusun.id}>
-                                    <CardContent className="flex items-center justify-between gap-4 p-4">
-                                        <div>
-                                            <p className="font-heading font-semibold text-foreground">{dusun.nama}</p>
-                                            <p className="text-xs text-muted-foreground">
-                                                Kepala Dusun: {dusun.kepala_dusun_nama || '-'}
-                                            </p>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            <Badge variant="secondary">{dusun.rws_count} RW</Badge>
-                                            <Badge variant="default">{dusun.rts_count} RT</Badge>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            ))}
+                    <div>
+                        <div className="mb-6 flex items-end justify-between gap-3">
+                            <div>
+                                <h2 className="font-heading text-2xl font-bold text-foreground">Agenda Terdekat</h2>
+                                <p className="mt-1 text-sm text-muted-foreground">Jadwal kegiatan mendatang.</p>
+                            </div>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/agenda">Semua</Link>
+                            </Button>
                         </div>
 
-                        {(profile.alamat_kantor || profile.whatsapp_desa) && (
-                            <div className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
-                                {profile.alamat_kantor && (
-                                    <p className="flex items-start gap-2">
-                                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                                        <span>{profile.alamat_kantor}</span>
-                                    </p>
-                                )}
-                                {profile.whatsapp_desa && (
-                                    <p className="mt-2 flex items-center gap-2">
-                                        <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                                        <span>WhatsApp Kantor Desa: {profile.whatsapp_desa}</span>
-                                    </p>
-                                )}
+                        {upcomingAgendas.length === 0 ? (
+                            <p className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
+                                Tidak ada agenda mendatang saat ini.
+                            </p>
+                        ) : (
+                            <div className="space-y-3">
+                                {upcomingAgendas.map((ag) => (
+                                    <Card key={ag.id}>
+                                        <CardContent className="space-y-1.5 p-4">
+                                            <div className="flex items-center gap-1.5 text-xs font-medium text-primary">
+                                                <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                                                <span>{formatDateId(ag.start_at, true)}</span>
+                                            </div>
+                                            <p className="font-heading text-sm font-semibold text-foreground">{ag.title}</p>
+                                            {ag.location && (
+                                                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                                    <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                                    <span>{ag.location}</span>
+                                                </p>
+                                            )}
+                                        </CardContent>
+                                    </Card>
+                                ))}
                             </div>
                         )}
                     </div>
                 </div>
+            </section>
+
+            {/* Aparatur Desa & Galeri */}
+            <section className="mx-auto max-w-7xl space-y-14 px-4 py-14 sm:px-6 lg:px-8">
+                {officials.length > 0 && (
+                    <div>
+                        <div className="mb-6 flex items-end justify-between gap-3">
+                            <div>
+                                <h2 className="font-heading text-2xl font-bold text-foreground">Aparatur Pemerintah Desa</h2>
+                                <p className="mt-1 text-sm text-muted-foreground">Struktur pelaksana pemerintahan {villageFull}.</p>
+                            </div>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/pemerintahan">Lihat SOTK</Link>
+                            </Button>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                            {officials.map((o) => (
+                                <Card key={o.id} className="overflow-hidden text-center">
+                                    {o.photo_url ? (
+                                        <img src={o.photo_url} alt={o.name} className="aspect-[4/5] w-full object-cover" />
+                                    ) : (
+                                        <div className="flex aspect-[4/5] w-full items-center justify-center bg-muted text-muted-foreground">
+                                            <UsersRound className="h-12 w-12 opacity-40" aria-hidden="true" />
+                                        </div>
+                                    )}
+                                    <CardContent className="p-4">
+                                        <p className="font-heading text-sm font-bold text-foreground">{o.name}</p>
+                                        <p className="mt-0.5 text-xs text-muted-foreground">{o.jabatan}</p>
+                                    </CardContent>
+                                </Card>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {latestGallery.length > 0 && (
+                    <div>
+                        <div className="mb-6 flex items-end justify-between gap-3">
+                            <div>
+                                <h2 className="font-heading text-2xl font-bold text-foreground">Dokumentasi Kegiatan</h2>
+                                <p className="mt-1 text-sm text-muted-foreground">Potret kegiatan masyarakat &amp; pembangunan desa.</p>
+                            </div>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/galeri">Lihat Galeri</Link>
+                            </Button>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                            {latestGallery.map((g) => (
+                                <Link key={g.id} href="/galeri" className="group overflow-hidden rounded-xl border border-border bg-card">
+                                    <img
+                                        src={g.image_url ?? ''}
+                                        alt={g.title}
+                                        className="aspect-[4/3] w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                                    />
+                                    <div className="p-3">
+                                        <p className="truncate text-sm font-medium text-foreground">{g.title}</p>
+                                        <p className="truncate text-xs text-muted-foreground">{g.album}</p>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                )}
             </section>
         </PublicLayout>
     );

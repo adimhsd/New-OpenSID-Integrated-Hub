@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\Article;
+use App\Models\CitizenComplaint;
 use App\Models\Dusun;
+use App\Models\PublicDocument;
 use App\Models\Rt;
 use App\Models\Rw;
 use App\Models\User;
+use App\Models\VillageOfficial;
 use App\Models\VillageProfile;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -39,6 +43,10 @@ class DashboardController extends Controller
                 'rt' => Rt::query()->count(),
                 'users' => User::query()->count(),
                 'active_users' => User::query()->where('is_active', true)->count(),
+                'officials' => VillageOfficial::query()->active()->count(),
+                'articles' => Article::query()->published()->count(),
+                'documents' => PublicDocument::query()->where('is_published', true)->where('ppid_category', '!=', 'dikecualikan')->count(),
+                'pending_complaints' => CitizenComplaint::query()->whereIn('status', ['waiting', 'processing'])->count(),
             ],
             'roleCounts' => $roleCounts,
             'checklist' => $checklist,

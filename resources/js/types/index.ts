@@ -107,3 +107,125 @@ export interface Paginated<T> {
         active: boolean;
     }>;
 }
+
+export interface OfficialItem {
+    id: number;
+    name: string;
+    jabatan: string;
+    unit: 'pemerintah_desa' | 'bpd' | 'lpm';
+    nip: string | null;
+    niap: string | null;
+    pendidikan: string | null;
+    telepon: string | null;
+    photo_url: string | null;
+    signing_role: 'none' | 'kades' | 'sekdes_an' | 'ub';
+    urut: number;
+    is_active: boolean;
+}
+
+export interface ArticleCategoryItem {
+    id: number;
+    name: string;
+    slug: string;
+    articles_count?: number;
+}
+
+export interface ArticleItem {
+    id: number;
+    category_id: number | null;
+    category?: { id: number; name: string; slug?: string } | null;
+    author?: { id: number; name: string } | null;
+    title: string;
+    slug: string;
+    excerpt: string | null;
+    content: string;
+    cover_url: string | null;
+    is_featured: boolean;
+    is_published: boolean;
+    published_at: string | null;
+    views_count: number;
+    created_at?: string;
+}
+
+export interface AgendaItem {
+    id: number;
+    title: string;
+    description: string | null;
+    location: string | null;
+    organizer: string | null;
+    start_at: string;
+    end_at: string | null;
+    is_published: boolean;
+}
+
+export interface GalleryItemType {
+    id: number;
+    title: string;
+    album: string;
+    caption: string | null;
+    image_url: string | null;
+    event_date: string | null;
+    urut: number;
+    is_published: boolean;
+}
+
+export interface PublicDocumentItem {
+    id: number;
+    title: string;
+    description: string | null;
+    ppid_category: 'berkala' | 'serta_merta' | 'setiap_saat' | 'dikecualikan';
+    ppid_label: string;
+    document_type: string;
+    type_label: string;
+    nomor_dokumen: string | null;
+    year: number;
+    original_name: string | null;
+    file_size: number | null;
+    file_ext: string | null;
+    downloads_count: number;
+    is_published: boolean;
+    published_at: string | null;
+}
+
+export interface PublicComplaintItem {
+    ticket_code: string;
+    reporter_name: string;
+    category: string;
+    subject: string;
+    message: string;
+    location: string | null;
+    photo_url: string | null;
+    status: 'waiting' | 'processing' | 'resolved' | 'rejected';
+    status_label: string;
+    admin_response: string | null;
+    responded_at: string | null;
+    created_at: string | null;
+}
+
+export interface AdminComplaintItem extends PublicComplaintItem {
+    id: number;
+    reporter_nik: string | null;
+    reporter_phone: string;
+    is_anonymous: boolean;
+    is_public: boolean;
+    responder?: { id: number; name: string } | null;
+}
+
+export function formatDateId(iso: string | null | undefined, withTime = false): string {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
+    });
+}
+
+export function formatBytes(bytes: number | null | undefined): string {
+    if (!bytes || bytes <= 0) return '-';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}

@@ -1,17 +1,23 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     Building2,
+    CalendarDays,
     ExternalLink,
+    FileText,
+    Images,
     Landmark,
     LayoutDashboard,
     LogOut,
     Map,
     Menu,
+    MessageSquareWarning,
+    Newspaper,
     Settings,
     ShoppingBag,
     Store,
     UserCog,
     Users,
+    UsersRound,
     X,
 } from 'lucide-react';
 import * as React from 'react';
@@ -21,11 +27,14 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
-interface NavItem {
-    label: string;
-    href: string;
-    icon: React.ElementType;
-    show: boolean;
+interface NavGroup {
+    heading: string;
+    items: Array<{
+        label: string;
+        href: string;
+        icon: React.ElementType;
+        show: boolean;
+    }>;
 }
 
 export function DashboardLayout({
@@ -47,16 +56,44 @@ export function DashboardLayout({
     const canBumdes = roles.includes('bumdes_manager') || isSuperAdmin;
     const canKdmp = roles.includes('kdmp_manager') || isSuperAdmin;
 
-    const navItems: NavItem[] = [
-        { label: 'Ringkasan', href: '/admin', icon: LayoutDashboard, show: isVillageAdmin },
-        { label: 'Identitas Desa', href: '/admin/identitas-desa', icon: Building2, show: isVillageAdmin },
-        { label: 'Wilayah (Dusun/RW/RT)', href: '/admin/wilayah', icon: Map, show: isVillageAdmin },
-        { label: 'Manajemen Pengguna', href: '/admin/pengguna', icon: Users, show: isSuperAdmin },
-        { label: 'Kelola Pasar UMKM', href: '/pasar-umkm/kelola', icon: Store, show: canUmkm },
-        { label: 'Kelola BUMDes', href: '/bumdes/kelola', icon: Landmark, show: canBumdes },
-        { label: 'Kelola KDMP', href: '/kdmp/kelola', icon: ShoppingBag, show: canKdmp },
-        { label: 'Profil Akun', href: '/akun', icon: UserCog, show: true },
-    ].filter((item) => item.show);
+    const groups: NavGroup[] = [
+        {
+            heading: 'Pemerintahan',
+            items: [
+                { label: 'Ringkasan', href: '/admin', icon: LayoutDashboard, show: isVillageAdmin },
+                { label: 'Identitas Desa', href: '/admin/identitas-desa', icon: Building2, show: isVillageAdmin },
+                { label: 'Wilayah (Dusun/RW/RT)', href: '/admin/wilayah', icon: Map, show: isVillageAdmin },
+                { label: 'Perangkat Desa', href: '/admin/perangkat-desa', icon: UsersRound, show: isVillageAdmin },
+            ],
+        },
+        {
+            heading: 'Portal & CMS Publik',
+            items: [
+                { label: 'Berita & Artikel', href: '/admin/berita', icon: Newspaper, show: isVillageAdmin },
+                { label: 'Agenda Kegiatan', href: '/admin/agenda', icon: CalendarDays, show: isVillageAdmin },
+                { label: 'Galeri Foto', href: '/admin/galeri', icon: Images, show: isVillageAdmin },
+                { label: 'Dokumen PPID', href: '/admin/dokumen', icon: FileText, show: isVillageAdmin },
+                { label: 'Pengaduan Warga', href: '/admin/pengaduan', icon: MessageSquareWarning, show: isVillageAdmin },
+            ],
+        },
+        {
+            heading: 'Ekonomi Desa',
+            items: [
+                { label: 'Kelola Pasar UMKM', href: '/pasar-umkm/kelola', icon: Store, show: canUmkm },
+                { label: 'Kelola BUMDes', href: '/bumdes/kelola', icon: Landmark, show: canBumdes },
+                { label: 'Kelola KDMP', href: '/kdmp/kelola', icon: ShoppingBag, show: canKdmp },
+            ],
+        },
+        {
+            heading: 'Sistem',
+            items: [
+                { label: 'Manajemen Pengguna', href: '/admin/pengguna', icon: Users, show: isSuperAdmin },
+                { label: 'Profil Akun', href: '/akun', icon: UserCog, show: true },
+            ],
+        },
+    ]
+        .map((g) => ({ ...g, items: g.items.filter((i) => i.show) }))
+        .filter((g) => g.items.length > 0);
 
     const handleLogout = () => {
         router.post('/logout');
@@ -76,30 +113,37 @@ export function DashboardLayout({
                 </div>
             </div>
 
-            <nav aria-label="Menu dashboard" className="flex-1 space-y-1 overflow-y-auto p-3">
-                {navItems.map((item) => {
-                    const Icon = item.icon;
-                    const active = item.href === '/admin' ? url === '/admin' : url.startsWith(item.href);
-                    return (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            onClick={() => setSidebarOpen(false)}
-                            className={cn(
-                                'flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                active
-                                    ? 'bg-accent text-accent-foreground'
-                                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                            )}
-                        >
-                            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span className="truncate">{item.label}</span>
-                        </Link>
-                    );
-                })}
+            <nav aria-label="Menu dashboard" className="flex-1 space-y-5 overflow-y-auto p-3">
+                {groups.map((group) => (
+                    <div key={group.heading} className="space-y-1">
+                        <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            {group.heading}
+                        </p>
+                        {group.items.map((item) => {
+                            const Icon = item.icon;
+                            const active = item.href === '/admin' ? url === '/admin' : url.startsWith(item.href);
+                            return (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={() => setSidebarOpen(false)}
+                                    className={cn(
+                                        'flex min-h-[42px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                        active
+                                            ? 'bg-accent text-accent-foreground'
+                                            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                    )}
+                                >
+                                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                    <span className="truncate">{item.label}</span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                ))}
             </nav>
 
-            <div className="border-t border-border p-3 space-y-1.5">
+            <div className="space-y-1.5 border-t border-border p-3">
                 <Link
                     href="/"
                     className="flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -121,14 +165,12 @@ export function DashboardLayout({
 
     return (
         <div className="flex min-h-screen bg-background text-foreground">
-            {/* Desktop sidebar */}
             <aside className="hidden w-64 shrink-0 border-r border-border bg-card lg:block">
                 <div className="sticky top-0 h-screen">
                     <SidebarNav />
                 </div>
             </aside>
 
-            {/* Mobile drawer */}
             {sidebarOpen && (
                 <div className="fixed inset-0 z-50 flex lg:hidden">
                     <div

@@ -7,10 +7,29 @@ import type { SharedProps } from '@/types';
 
 const navLinks = [
     { href: '/', label: 'Beranda' },
+    { href: '/profil', label: 'Profil' },
+    { href: '/pemerintahan', label: 'SOTK' },
+    { href: '/berita', label: 'Berita' },
+    { href: '/informasi-publik', label: 'PPID' },
+    { href: '/pengaduan', label: 'Pengaduan' },
+    { href: '/pasar-umkm', label: 'Pasar UMKM' },
+];
+
+const footerLinks = [
+    { href: '/profil', label: 'Profil Desa' },
+    { href: '/pemerintahan', label: 'Pemerintahan & SOTK' },
+    { href: '/berita', label: 'Berita & Pengumuman' },
+    { href: '/agenda', label: 'Agenda Kegiatan' },
+    { href: '/galeri', label: 'Galeri Foto' },
+    { href: '/informasi-publik', label: 'Informasi Publik (PPID)' },
+    { href: '/pengaduan', label: 'Pengaduan Warga' },
+];
+
+const economyLinks = [
     { href: '/pasar-umkm', label: 'Pasar UMKM' },
     { href: '/bumdes', label: 'BUMDes' },
-    { href: '/kdmp', label: 'KDMP' },
-    { href: '/layanan-mandiri', label: 'Layanan Mandiri' },
+    { href: '/kdmp', label: 'Koperasi Desa Merah Putih' },
+    { href: '/layanan-mandiri', label: 'Layanan Mandiri Warga' },
 ];
 
 export function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -31,12 +50,15 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
 
             <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-sm">
                 <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-                    <Link href="/" className="flex min-w-0 items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+                    <Link
+                        href="/"
+                        className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
                         {village.logo_url ? (
                             <img
                                 src={village.logo_url}
                                 alt={`Logo ${villageFull}`}
-                                className="h-10 w-10 shrink-0 rounded-lg object-contain border border-border bg-white p-0.5"
+                                className="h-10 w-10 shrink-0 rounded-lg border border-border bg-white object-contain p-0.5"
                             />
                         ) : (
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -53,7 +75,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
                         </div>
                     </Link>
 
-                    <nav aria-label="Navigasi utama" className="hidden items-center gap-1 md:flex">
+                    <nav aria-label="Navigasi utama" className="hidden items-center gap-0.5 lg:flex">
                         {navLinks.map((item) => {
                             const active = item.href === '/' ? url === '/' : url.startsWith(item.href);
                             return (
@@ -61,7 +83,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
                                     key={item.href}
                                     href={item.href}
                                     className={cn(
-                                        'rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                        'whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                         active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',
                                     )}
                                 >
@@ -88,7 +110,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
                             type="button"
                             variant="outline"
                             size="icon"
-                            className="md:hidden"
+                            className="lg:hidden"
                             aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
                             aria-expanded={mobileOpen}
                             onClick={() => setMobileOpen((prev) => !prev)}
@@ -99,9 +121,9 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
                 </div>
 
                 {mobileOpen && (
-                    <div className="border-t border-border bg-card px-4 py-3 md:hidden">
+                    <div className="border-t border-border bg-card px-4 py-3 lg:hidden">
                         <nav aria-label="Navigasi seluler" className="flex flex-col gap-1">
-                            {navLinks.map((item) => {
+                            {[...footerLinks, ...economyLinks].map((item) => {
                                 const active = item.href === '/' ? url === '/' : url.startsWith(item.href);
                                 return (
                                     <Link
@@ -137,7 +159,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
             </main>
 
             <footer className="border-t border-border bg-slate-900 text-slate-200">
-                <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
+                <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
                     <div>
                         <div className="flex items-center gap-3">
                             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -152,10 +174,25 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
 
                     <div>
                         <h3 className="font-heading text-sm font-semibold uppercase tracking-wide text-white">
-                            Pilar Layanan
+                            Pemerintahan
                         </h3>
                         <ul className="mt-3 space-y-2 text-sm text-slate-300">
-                            {navLinks.map((item) => (
+                            {footerLinks.map((item) => (
+                                <li key={item.href}>
+                                    <Link href={item.href} className="hover:text-white hover:underline">
+                                        {item.label}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 className="font-heading text-sm font-semibold uppercase tracking-wide text-white">
+                            Ekonomi &amp; Layanan
+                        </h3>
+                        <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                            {economyLinks.map((item) => (
                                 <li key={item.href}>
                                     <Link href={item.href} className="hover:text-white hover:underline">
                                         {item.label}

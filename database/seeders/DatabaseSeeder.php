@@ -136,5 +136,7 @@ class DatabaseSeeder extends Seeder
             );
             $user->syncRoles([$data['role']->value]);
         }
+
+        $this->call(PortalCmsSeeder::class);
     }
 }

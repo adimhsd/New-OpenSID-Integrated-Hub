@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Agenda;
+use App\Models\Article;
 use App\Models\Dusun;
+use App\Models\GalleryItem;
+use App\Models\PublicDocument;
 use App\Models\Rt;
 use App\Models\Rw;
+use App\Models\VillageOfficial;
 use App\Models\VillageProfile;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -16,18 +21,55 @@ class HomeController extends Controller
         $village = VillageProfile::current();
         $siteName = $village->sebutan_desa.' '.$village->nama_desa;
 
+        $latestArticles = Article::query()
+            ->published()
+            ->with('category:id,name,slug')
+            ->orderByDesc('is_featured')
+            ->orderByDesc('published_at')
+            ->limit(4)
+            ->get(['id', 'category_id', 'title', 'slug', 'excerpt', 'cover_path', 'is_featured', 'published_at', 'views_count']);
+
+        $upcomingAgendas = Agenda::query()
+            ->published()
+            ->where('start_at', '>=', now()->startOfDay())
+            ->orderBy('start_at')
+            ->limit(3)
+            ->get(['id', 'title', 'location', 'organizer', 'start_at', 'end_at']);
+
+        $officials = VillageOfficial::query()
+            ->active()
+            ->where('unit', 'pemerintah_desa')
+            ->orderBy('urut')
+            ->orderBy('id')
+            ->limit(4)
+            ->get(['id', 'name', 'jabatan', 'photo_path']);
+
+        $latestGallery = GalleryItem::query()
+            ->published()
+            ->orderByDesc('event_date')
+            ->orderByDesc('id')
+            ->limit(4)
+            ->get(['id', 'title', 'album', 'image_path', 'event_date']);
+
         return Inertia::render('Home', [
             'profile' => $village,
             'stats' => [
                 'dusun' => Dusun::query()->count(),
                 'rw' => Rw::query()->count(),
                 'rt' => Rt::query()->count(),
+                'officials' => VillageOfficial::query()->active()->count(),
+                'articles' => Article::query()->published()->count(),
+                'documents' => PublicDocument::query()->where('is_published', true)->where('ppid_category', '!=', 'dikecualikan')->count(),
             ],
             'dusuns' => Dusun::query()
                 ->withCount(['rws', 'rts'])
                 ->orderBy('urut')
                 ->orderBy('nama')
                 ->get(['id', 'nama', 'kepala_dusun_nama', 'urut']),
+            'latestArticles' => $latestArticles,
+            'upcomingAgendas' => $upcomingAgendas,
+            'officials' => $officials,
+            'latestGallery' => $latestGallery,
         ])->withViewData([
             'seo' => [
                 'title' => $siteName.' — Portal Resmi Pemerintahan & Ekonomi Desa',
