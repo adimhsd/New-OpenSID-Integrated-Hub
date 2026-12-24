@@ -4,7 +4,7 @@ import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Input, PasswordInput } from '@/components/ui/input';
 import type { SharedProps } from '@/types';
 
 export default function Login() {
@@ -76,10 +76,9 @@ export default function Login() {
                                 <FieldLabel htmlFor="password" required>
                                     Kata Sandi
                                 </FieldLabel>
-                                <Input
+                                <PasswordInput
                                     id="password"
                                     name="password"
-                                    type="password"
                                     autoComplete="current-password"
                                     value={form.data.password}
                                     onChange={(e) => form.setData('password', e.target.value)}

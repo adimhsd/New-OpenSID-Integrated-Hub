@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Input, PasswordInput } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { PublicLayout } from '@/layouts/PublicLayout';
@@ -102,13 +102,13 @@ export default function RegisterUmkm({
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <Field>
                                         <FieldLabel htmlFor="password" required>Kata Sandi</FieldLabel>
-                                        <Input id="password" type="password" value={form.data.password} onChange={(e) => form.setData('password', e.target.value)} />
+                                        <PasswordInput id="password" autoComplete="new-password" value={form.data.password} onChange={(e) => form.setData('password', e.target.value)} />
                                         <FieldHint>Minimal 8 karakter.</FieldHint>
                                         <FieldError message={form.errors.password} />
                                     </Field>
                                     <Field>
                                         <FieldLabel htmlFor="password_confirmation" required>Ulangi Kata Sandi</FieldLabel>
-                                        <Input id="password_confirmation" type="password" value={form.data.password_confirmation} onChange={(e) => form.setData('password_confirmation', e.target.value)} />
+                                        <PasswordInput id="password_confirmation" autoComplete="new-password" value={form.data.password_confirmation} onChange={(e) => form.setData('password_confirmation', e.target.value)} />
                                     </Field>
                                 </div>
                             </div>
