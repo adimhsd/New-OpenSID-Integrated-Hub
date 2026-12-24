@@ -105,13 +105,14 @@ export default function StoreShow({
                                 )}
                             </div>
                         </CardContent>
+                        {store.description && (
+                            <div className="border-t border-border px-6 py-4">
+                                <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground sm:text-base">
+                                    {store.description}
+                                </p>
+                            </div>
+                        )}
                     </Card>
-
-                    {store.description && (
-                        <p className="mt-5 max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
-                            {store.description}
-                        </p>
-                    )}
                 </div>
             </div>
 
