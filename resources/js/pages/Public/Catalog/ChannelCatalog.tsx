@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import {
+    ExternalLink,
     Landmark,
     MapPin,
     MessageCircle,
@@ -121,6 +122,14 @@ export default function ChannelCatalog({
                                             <a href={officialWaUrl} target="_blank" rel="noopener noreferrer">
                                                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                                                 Hubungi Pengelola
+                                            </a>
+                                        </Button>
+                                    )}
+                                    {officialUnit?.social_media_url && (
+                                        <Button asChild variant="outline">
+                                            <a href={officialUnit.social_media_url} target="_blank" rel="noopener noreferrer">
+                                                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                                                {officialUnit.social_media_label || 'Media Sosial'}
                                             </a>
                                         </Button>
                                     )}

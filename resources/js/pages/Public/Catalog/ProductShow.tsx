@@ -204,6 +204,14 @@ export default function ProductShow({
                                         <Button asChild size="sm" variant="outline">
                                             <Link href={unit.public_url}>Kunjungi Etalase</Link>
                                         </Button>
+                                        {unit.social_media_url && (
+                                            <Button asChild size="sm" variant="ghost">
+                                                <a href={unit.social_media_url} target="_blank" rel="noopener noreferrer">
+                                                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                                    {unit.social_media_label || 'Media Sosial'}
+                                                </a>
+                                            </Button>
+                                        )}
                                         {mapsUrl && (
                                             <Button asChild size="sm" variant="ghost">
                                                 <a href={mapsUrl} target="_blank" rel="noopener noreferrer">

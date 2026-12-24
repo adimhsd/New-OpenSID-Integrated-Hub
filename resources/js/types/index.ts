@@ -285,6 +285,8 @@ export interface BusinessUnitItem {
     description: string | null;
     address: string | null;
     whatsapp_number: string;
+    social_media_url: string | null;
+    social_media_label?: string | null;
     logo_url: string | null;
     cover_url: string | null;
     latitude: number | null;

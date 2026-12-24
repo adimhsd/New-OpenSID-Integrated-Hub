@@ -99,6 +99,7 @@ class Milestone3EconomyCatalogTest extends TestCase
             'password_confirmation' => 'password123',
             'business_name' => 'Keripik Pisang Kang Rudi',
             'whatsapp_number' => '081355667788',
+            'social_media_url' => 'instagram.com/keripikkangrudi',
             'address' => 'RT 003 RW 001 Dusun Pon',
         ]);
 
@@ -107,8 +108,46 @@ class Milestone3EconomyCatalogTest extends TestCase
         $this->assertDatabaseHas('business_units', [
             'name' => 'Keripik Pisang Kang Rudi',
             'type' => 'umkm',
+            'social_media_url' => 'https://instagram.com/keripikkangrudi',
             'verification_status' => 'pending',
         ]);
+
+        $unit = BusinessUnit::query()->where('name', 'Keripik Pisang Kang Rudi')->firstOrFail();
+        $this->assertSame('Instagram', $unit->social_media_label);
+    }
+
+    public function test_umkm_social_media_validation_and_profile_update(): void
+    {
+        $this->post('/pasar-umkm/daftar', [
+            'name' => 'Uji XSS',
+            'username' => 'ujixss',
+            'email' => 'ujixss@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'business_name' => 'Toko Tidak Valid',
+            'whatsapp_number' => '081355667799',
+            'social_media_url' => 'javascript:alert(1)',
+        ])->assertSessionHasErrors('social_media_url');
+
+        $pelapak = User::query()->where('username', 'pelapak1')->firstOrFail();
+        $store = BusinessUnit::query()->where('owner_user_id', $pelapak->id)->firstOrFail();
+
+        $this->actingAs($pelapak)->post('/pasar-umkm/kelola/profil', [
+            'name' => $store->name,
+            'whatsapp_number' => $store->whatsapp_number,
+            'social_media_url' => 'https://www.tiktok.com/@opakibusiti',
+        ])->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $store->refresh();
+        $this->assertSame('https://www.tiktok.com/@opakibusiti', $store->social_media_url);
+        $this->assertSame('TikTok', $store->social_media_label);
+
+        $this->get("/pasar-umkm/toko/{$store->slug}")
+            ->assertOk()
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+                ->component('Public/Catalog/StoreShow')
+                ->where('store.social_media_url', 'https://www.tiktok.com/@opakibusiti')
+                ->where('store.social_media_label', 'TikTok'));
     }
 
     public function test_workspace_ownership_and_admin_moderation_workflow(): void

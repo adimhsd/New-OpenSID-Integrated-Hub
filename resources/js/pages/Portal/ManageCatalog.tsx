@@ -63,6 +63,7 @@ export default function ManageCatalog({
         name: unit.name ?? '',
         owner_display_name: unit.owner_display_name ?? '',
         whatsapp_number: unit.whatsapp_number ?? '',
+        social_media_url: unit.social_media_url ?? '',
         dusun_id: unit.dusun_id ? String(unit.dusun_id) : '',
         address: unit.address ?? '',
         description: unit.description ?? '',
@@ -385,6 +386,17 @@ export default function ManageCatalog({
                                     </Select>
                                 </Field>
                             </div>
+                            <Field>
+                                <FieldLabel htmlFor="u_sosmed">Media Sosial Usaha (Opsional)</FieldLabel>
+                                <Input
+                                    id="u_sosmed"
+                                    value={profileForm.data.social_media_url}
+                                    onChange={(e) => profileForm.setData('social_media_url', e.target.value)}
+                                    placeholder="https://instagram.com/usahakita atau https://tiktok.com/@usahakita"
+                                />
+                                <FieldHint>Cukup 1 tautan akun (Instagram, TikTok, Facebook, dsb.) bila ada.</FieldHint>
+                                <FieldError message={profileForm.errors.social_media_url} />
+                            </Field>
                             <Field>
                                 <FieldLabel htmlFor="u_addr">Alamat Lengkap</FieldLabel>
                                 <Input id="u_addr" value={profileForm.data.address} onChange={(e) => profileForm.setData('address', e.target.value)} />

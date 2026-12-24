@@ -27,6 +27,7 @@ export default function RegisterUmkm({
         password_confirmation: '',
         business_name: '',
         whatsapp_number: '',
+        social_media_url: '',
         dusun_id: '',
         address: '',
         description: '',
@@ -134,6 +135,17 @@ export default function RegisterUmkm({
                                         </Select>
                                     </Field>
                                 </div>
+                                <Field>
+                                    <FieldLabel htmlFor="social_media_url">Media Sosial Usaha (Opsional)</FieldLabel>
+                                    <Input
+                                        id="social_media_url"
+                                        value={form.data.social_media_url}
+                                        onChange={(e) => form.setData('social_media_url', e.target.value)}
+                                        placeholder="https://instagram.com/usahakita atau https://tiktok.com/@usahakita"
+                                    />
+                                    <FieldHint>Cukup 1 tautan akun (Instagram, TikTok, Facebook, dsb.) bila ada.</FieldHint>
+                                    <FieldError message={form.errors.social_media_url} />
+                                </Field>
                                 <Field>
                                     <FieldLabel htmlFor="address">Alamat Usaha</FieldLabel>
                                     <Input id="address" value={form.data.address} onChange={(e) => form.setData('address', e.target.value)} placeholder="RT / RW / Patokan lokasi" />

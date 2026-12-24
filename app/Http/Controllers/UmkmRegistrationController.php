@@ -33,6 +33,10 @@ class UmkmRegistrationController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'social_media_url' => BusinessUnit::normalizeSocialMediaUrl($request->input('social_media_url')),
+        ]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
@@ -40,6 +44,7 @@ class UmkmRegistrationController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
             'business_name' => ['required', 'string', 'max:150'],
             'whatsapp_number' => ['required', 'string', 'min:8', 'max:30'],
+            'social_media_url' => ['nullable', 'string', 'max:255', 'url:http,https'],
             'dusun_id' => ['nullable', 'exists:dusuns,id'],
             'address' => ['nullable', 'string', 'max:300'],
             'description' => ['nullable', 'string', 'max:1500'],
@@ -50,6 +55,7 @@ class UmkmRegistrationController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'business_name.required' => 'Nama usaha / toko wajib diisi.',
             'whatsapp_number.required' => 'Nomor WhatsApp aktif untuk pemesanan wajib diisi.',
+            'social_media_url.url' => 'Tautan media sosial harus berupa URL yang valid (contoh: https://instagram.com/namaakun).',
         ]);
 
         $user = DB::transaction(function () use ($validated) {
@@ -73,6 +79,7 @@ class UmkmRegistrationController extends Controller
                 'description' => $validated['description'] ?? null,
                 'address' => $validated['address'] ?? null,
                 'whatsapp_number' => $validated['whatsapp_number'],
+                'social_media_url' => $validated['social_media_url'] ?? null,
                 'verification_status' => 'pending',
                 'is_active' => true,
             ]);

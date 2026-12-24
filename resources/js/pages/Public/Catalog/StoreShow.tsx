@@ -77,6 +77,14 @@ export default function StoreShow({
                                         Chat WhatsApp
                                     </a>
                                 </Button>
+                                {store.social_media_url && (
+                                    <Button asChild variant="outline">
+                                        <a href={store.social_media_url} target="_blank" rel="noopener noreferrer">
+                                            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                                            {store.social_media_label || 'Media Sosial'}
+                                        </a>
+                                    </Button>
+                                )}
                                 {mapsUrl && (
                                     <Button asChild variant="outline">
                                         <a href={mapsUrl} target="_blank" rel="noopener noreferrer">

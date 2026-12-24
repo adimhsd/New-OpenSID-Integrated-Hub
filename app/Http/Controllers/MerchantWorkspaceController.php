@@ -50,10 +50,15 @@ class MerchantWorkspaceController extends Controller
         $type = (string) $request->route('type');
         $unit = $this->resolveUnit($request, $type);
 
+        $request->merge([
+            'social_media_url' => BusinessUnit::normalizeSocialMediaUrl($request->input('social_media_url')),
+        ]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'owner_display_name' => ['nullable', 'string', 'max:120'],
             'whatsapp_number' => ['required', 'string', 'min:8', 'max:30'],
+            'social_media_url' => ['nullable', 'string', 'max:255', 'url:http,https'],
             'dusun_id' => ['nullable', 'exists:dusuns,id'],
             'address' => ['nullable', 'string', 'max:300'],
             'description' => ['nullable', 'string', 'max:2000'],
@@ -64,6 +69,7 @@ class MerchantWorkspaceController extends Controller
         ], [
             'name.required' => 'Nama usaha wajib diisi.',
             'whatsapp_number.required' => 'Nomor WhatsApp pemesanan wajib diisi.',
+            'social_media_url.url' => 'Tautan media sosial harus berupa URL yang valid (contoh: https://instagram.com/namaakun).',
         ]);
 
         if ($request->hasFile('logo')) {

@@ -27,7 +27,7 @@ class BusinessUnit extends Model
         'suspended' => 'Ditangguhkan',
     ];
 
-    protected $appends = ['logo_url', 'cover_url', 'channel_label', 'status_label', 'public_url'];
+    protected $appends = ['logo_url', 'cover_url', 'channel_label', 'status_label', 'public_url', 'social_media_label'];
 
     /**
      * @return array<string, string>
@@ -97,6 +97,40 @@ class BusinessUnit extends Model
             'bumdes' => '/bumdes',
             'kdmp' => '/kdmp',
             default => "/pasar-umkm/toko/{$this->slug}",
+        };
+    }
+
+    public static function normalizeSocialMediaUrl(?string $raw): ?string
+    {
+        $value = trim((string) $raw);
+        if ($value === '') {
+            return null;
+        }
+
+        if (! str_contains($value, '://') && ! preg_match('/^[a-z][a-z0-9+.-]*:/i', $value)) {
+            $value = "https://{$value}";
+        }
+
+        return $value;
+    }
+
+    public function getSocialMediaLabelAttribute(): ?string
+    {
+        if (blank($this->social_media_url)) {
+            return null;
+        }
+
+        $host = strtolower((string) parse_url((string) $this->social_media_url, PHP_URL_HOST));
+        $host = preg_replace('/^www\./', '', $host) ?? $host;
+
+        return match (true) {
+            str_contains($host, 'instagram.com') => 'Instagram',
+            str_contains($host, 'tiktok.com') => 'TikTok',
+            str_contains($host, 'facebook.com'), str_contains($host, 'fb.com') => 'Facebook',
+            str_contains($host, 'youtube.com'), str_contains($host, 'youtu.be') => 'YouTube',
+            str_contains($host, 'threads.net'), str_contains($host, 'threads.com') => 'Threads',
+            $host === 'x.com', str_contains($host, 'twitter.com') => 'X',
+            default => 'Media Sosial',
         };
     }
 

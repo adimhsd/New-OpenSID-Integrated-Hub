@@ -171,6 +171,19 @@ export default function Units({
                             <div className="rounded-lg border border-border bg-muted/40 p-3.5 text-xs space-y-1">
                                 <p><strong>Pemilik:</strong> {selected.owner_display_name || '-'}</p>
                                 <p><strong>Alamat:</strong> {selected.address || '-'}</p>
+                                {selected.social_media_url && (
+                                    <p>
+                                        <strong>Media Sosial:</strong>{' '}
+                                        <a
+                                            href={selected.social_media_url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="break-all text-primary hover:underline"
+                                        >
+                                            {selected.social_media_label || 'Media Sosial'} ({selected.social_media_url})
+                                        </a>
+                                    </p>
+                                )}
                                 {selected.description && <p className="pt-1 leading-relaxed text-muted-foreground">{selected.description}</p>}
                             </div>
                             <Field>
