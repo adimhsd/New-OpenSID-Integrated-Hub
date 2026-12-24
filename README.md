@@ -267,20 +267,6 @@ tests/Feature/                                    # 53 feature tests (M1–M8 + 
 
 ---
 
-## Progres Roadmap
-
-- [x] **M0** — Reverse Engineering OpenSID & penyusunan PRD
-- [x] **M1** — Scaffold Laravel 13 + Inertia 3 + React 19, RBAC, Identitas Desa, Wilayah (`dusuns` → `rws` → `rts`), & Manajemen Pengguna
-- [x] **M2** — Portal Pemerintahan Desa & CMS Publik (Profil, SOTK 3 Tingkat, Berita, Agenda, Galeri, PPID, & Pengaduan Warga)
-- [x] **M3** — Katalog Terpadu Pasar UMKM, BUMDes & KDMP (Transaksi WhatsApp `wa.me`, Foto Sampul, Sosmed, Pin Google Maps & Moderasi Admin)
-- [x] **M4** — Master Kependudukan SID (Penduduk, KK, RTM, Kelompok, State Machine Mutasi & Impor/Ekspor CSV)
-- [x] **M5** — Statistik Demografi Real-Time, Transparansi APBDes, Pembangunan & Peta GIS, serta Bantuan Sosial
-- [x] **M6** — Layanan Surat Digital PDF + QR Verifikasi & Portal Layanan Mandiri Warga (NIK + PIN)
-- [x] **M7** — Testing & Validasi Kesetaraan OpenSID + Audit UI/UX & Aksesibilitas
-- [x] **M8** — Paket Produksi cPanel & Cloudflare, PWA Installable Dinamis, Halaman Error Kustom, & Kesiapan Open-Source (MIT)
-
----
-
 ## Kontribusi, Keamanan & Lisensi
 
 Tertarik memakai sistem ini untuk desa Anda atau ikut mengembangkan?
