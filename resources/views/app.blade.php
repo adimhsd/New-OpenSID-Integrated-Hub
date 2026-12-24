@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    @php
+        $village = \App\Models\VillageProfile::current();
+        $siteName = $village->sebutan_desa.' '.$village->nama_desa;
+        $seoTitle = $seo['title'] ?? $siteName.' — Portal Resmi Pemerintahan & Ekonomi Desa';
+        $seoDescription = $seo['description'] ?? ($village->tentang_desa ?: 'Portal resmi pemerintahan, layanan masyarakat, Pasar UMKM, BUMDes, dan Koperasi Desa Merah Putih '.$siteName);
+        $seoImage = $seo['image'] ?? $village->logo_url;
+        $seoUrl = $seo['url'] ?? url()->current();
+        $seoType = $seo['type'] ?? 'website';
+    @endphp
+    <title inertia>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDescription }}">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:type" content="{{ $seoType }}">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    <meta property="og:url" content="{{ $seoUrl }}">
+    @if ($seoImage)
+        <meta property="og:image" content="{{ $seoImage }}">
+    @endif
+    <meta name="twitter:card" content="{{ $seoImage ? 'summary_large_image' : 'summary' }}">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDescription }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+
+    @viteReactRefresh
+    @vite(['resources/css/app.css', 'resources/js/app.tsx'])
+    @inertiaHead
+</head>
+<body class="bg-background text-foreground antialiased">
+    @inertia
+</body>
+</html>
