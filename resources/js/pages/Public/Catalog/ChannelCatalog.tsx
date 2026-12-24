@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     ExternalLink,
     Landmark,
@@ -24,6 +24,7 @@ import type {
     Paginated,
     ProductCategoryItem,
     ProductItem,
+    SharedProps,
 } from '@/types';
 
 export default function ChannelCatalog({
@@ -49,6 +50,13 @@ export default function ChannelCatalog({
     officialWaUrl: string | null;
     filters: { q: string; kategori: string; dusun_id: string; unggulan: string };
 }) {
+    const { auth } = usePage<SharedProps>().props;
+    const user = auth.user;
+    const roles = user?.roles ?? [];
+    const canManageUmkm = roles.includes('umkm_owner') || roles.includes('super_admin');
+    const canManageBumdes = roles.includes('bumdes_manager') || roles.includes('super_admin');
+    const canManageKdmp = roles.includes('kdmp_manager') || roles.includes('super_admin');
+
     const [q, setQ] = React.useState(filters.q);
     const basePath =
         channelType === 'bumdes' ? '/bumdes' : channelType === 'kdmp' ? '/kdmp' : '/pasar-umkm';
@@ -105,15 +113,19 @@ export default function ChannelCatalog({
                         <div className="flex flex-wrap items-center gap-2.5">
                             {channelType === 'umkm' ? (
                                 <>
-                                    <Button asChild>
-                                        <Link href="/pasar-umkm/daftar">
-                                            <UserPlus className="h-4 w-4" aria-hidden="true" />
-                                            Daftarkan Usaha
-                                        </Link>
-                                    </Button>
-                                    <Button asChild variant="outline">
-                                        <Link href="/pasar-umkm/kelola">Kelola UMKM</Link>
-                                    </Button>
+                                    {!user && (
+                                        <Button asChild>
+                                            <Link href="/pasar-umkm/daftar">
+                                                <UserPlus className="h-4 w-4" aria-hidden="true" />
+                                                Daftarkan Usaha
+                                            </Link>
+                                        </Button>
+                                    )}
+                                    {(!user || canManageUmkm) && (
+                                        <Button asChild variant="outline">
+                                            <Link href="/pasar-umkm/kelola">Kelola UMKM</Link>
+                                        </Button>
+                                    )}
                                 </>
                             ) : (
                                 <>
@@ -141,11 +153,14 @@ export default function ChannelCatalog({
                                             </a>
                                         </Button>
                                     )}
-                                    <Button asChild variant="outline">
-                                        <Link href={`${basePath}/kelola`}>
-                                            Kelola {channelType === 'bumdes' ? 'BUMDes' : 'KDMP'}
-                                        </Link>
-                                    </Button>
+                                    {((channelType === 'bumdes' && canManageBumdes) ||
+                                        (channelType === 'kdmp' && canManageKdmp)) && (
+                                        <Button asChild variant="outline">
+                                            <Link href={`${basePath}/kelola`}>
+                                                Kelola {channelType === 'bumdes' ? 'BUMDes' : 'KDMP'}
+                                            </Link>
+                                        </Button>
+                                    )}
                                 </>
                             )}
                         </div>

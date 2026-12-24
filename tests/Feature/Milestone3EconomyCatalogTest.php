@@ -212,4 +212,22 @@ class Milestone3EconomyCatalogTest extends TestCase
         ])->assertSessionHas('success');
         $this->get("/pasar-umkm/toko/{$pendingUnit->slug}")->assertOk();
     }
+
+    public function test_custom_inertia_error_page_renders_for_403_and_404(): void
+    {
+        $pelapak = User::query()->where('username', 'pelapak1')->firstOrFail();
+
+        $this->actingAs($pelapak)
+            ->get('/bumdes/kelola')
+            ->assertForbidden()
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+                ->component('Error')
+                ->where('status', 403));
+
+        $this->get('/halaman-tidak-ditemukan-uji')
+            ->assertNotFound()
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+                ->component('Error')
+                ->where('status', 404));
+    }
 }
