@@ -13,6 +13,7 @@ use App\Models\Rt;
 use App\Models\Rw;
 use App\Models\VillageOfficial;
 use App\Models\VillageProfile;
+use App\Support\GoogleMapsHelper;
 use App\Support\ImageUploader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,9 +36,17 @@ class PortalController extends Controller
             ->orderBy('urut')
             ->first(['id', 'name', 'jabatan', 'nip', 'photo_path']);
 
+        $officeFallbackQuery = $village->alamat_kantor ?: "{$siteName}, {$village->nama_kecamatan}, {$village->nama_kabupaten}";
+
         return Inertia::render('Public/Profile', [
             'profile' => $village,
             'headOfficial' => $headOfficial,
+            'officeMap' => [
+                'embed_url' => GoogleMapsHelper::embedUrl($village->office_maps_url, $village->latitude, $village->longitude, $officeFallbackQuery, 16),
+                'open_url' => GoogleMapsHelper::openUrl($village->office_maps_url, $village->latitude, $village->longitude, $officeFallbackQuery),
+                'latitude' => $village->latitude,
+                'longitude' => $village->longitude,
+            ],
             'stats' => [
                 'dusun' => Dusun::query()->count(),
                 'rw' => Rw::query()->count(),

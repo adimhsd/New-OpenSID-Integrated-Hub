@@ -12,6 +12,18 @@ import type { VillageProfile as VillageProfileType } from '@/types';
 
 export default function VillageProfile({ profile }: { profile: VillageProfileType }) {
     const [preview, setPreview] = React.useState<string | null>(profile.logo_url);
+    const initialSlides = Array.from({ length: 3 }, (_, i) => {
+        const existing = profile.hero_slides_data?.[i];
+        return {
+            title: existing?.title ?? '',
+            caption: existing?.caption ?? '',
+            image: null as File | null,
+            remove: false,
+        };
+    });
+    const [slidePreviews, setSlidePreviews] = React.useState<Array<string | null>>(() =>
+        Array.from({ length: 3 }, (_, i) => profile.hero_slides_data?.[i]?.image_url ?? null),
+    );
 
     const form = useForm({
         nama_desa: profile.nama_desa ?? '',
@@ -40,6 +52,8 @@ export default function VillageProfile({ profile }: { profile: VillageProfileTyp
         tentang_desa: profile.tentang_desa ?? '',
         latitude: profile.latitude?.toString() ?? '',
         longitude: profile.longitude?.toString() ?? '',
+        office_maps_url: profile.office_maps_url ?? '',
+        area_maps_url: profile.area_maps_url ?? '',
         social_links: {
             facebook: profile.social_links?.facebook ?? '',
             instagram: profile.social_links?.instagram ?? '',
@@ -47,7 +61,37 @@ export default function VillageProfile({ profile }: { profile: VillageProfileTyp
         },
         logo: null as File | null,
         remove_logo: false,
+        hero_slides: initialSlides,
     });
+
+    const formErrors = form.errors as Record<string, string | undefined>;
+
+    const handleSlideImage = (index: number, e: ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0] ?? null;
+        form.setData(
+            'hero_slides',
+            form.data.hero_slides.map((s, i) => (i === index ? { ...s, image: file, remove: false } : s)),
+        );
+        if (file) {
+            const url = URL.createObjectURL(file);
+            setSlidePreviews((prev) => prev.map((p, i) => (i === index ? url : p)));
+        }
+    };
+
+    const handleRemoveSlide = (index: number) => {
+        form.setData(
+            'hero_slides',
+            form.data.hero_slides.map((s, i) => (i === index ? { ...s, image: null, remove: true } : s)),
+        );
+        setSlidePreviews((prev) => prev.map((p, i) => (i === index ? null : p)));
+    };
+
+    const handleSlideText = (index: number, field: 'title' | 'caption', value: string) => {
+        form.setData(
+            'hero_slides',
+            form.data.hero_slides.map((s, i) => (i === index ? { ...s, [field]: value } : s)),
+        );
+    };
 
     const handleLogoChange = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0] ?? null;
@@ -69,6 +113,10 @@ export default function VillageProfile({ profile }: { profile: VillageProfileTyp
             onSuccess: () => {
                 form.setData('logo', null);
                 form.setData('remove_logo', false);
+                form.setData(
+                    'hero_slides',
+                    form.data.hero_slides.map((s) => ({ ...s, image: null, remove: false })),
+                );
             },
         });
     };
@@ -238,6 +286,31 @@ export default function VillageProfile({ profile }: { profile: VillageProfileTyp
                             </Field>
                         </div>
 
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field>
+                                <FieldLabel htmlFor="office_maps_url">Tautan Google Maps Kantor Desa</FieldLabel>
+                                <Input
+                                    id="office_maps_url"
+                                    value={form.data.office_maps_url}
+                                    onChange={(e) => form.setData('office_maps_url', e.target.value)}
+                                    placeholder="https://share.google/... atau kode iframe sematkan peta"
+                                />
+                                <FieldHint>Tampil di bagian Kontak Kantor Desa halaman /profil. Mendukung share.google, maps.app.goo.gl, URL google.com/maps, kode iframe sematkan peta, atau koordinat lat,lng.</FieldHint>
+                                <FieldError message={formErrors.office_maps_url} />
+                            </Field>
+                            <Field>
+                                <FieldLabel htmlFor="area_maps_url">Tautan Google Maps Wilayah Desa</FieldLabel>
+                                <Input
+                                    id="area_maps_url"
+                                    value={form.data.area_maps_url}
+                                    onChange={(e) => form.setData('area_maps_url', e.target.value)}
+                                    placeholder="https://share.google/... atau kode iframe sematkan peta"
+                                />
+                                <FieldHint>Tampil sebagai embed peta area desa di halaman /pembangunan. Untuk menampilkan batas wilayah persis di iframe, salin kode dari menu Bagikan → Sematkan peta di Google Maps.</FieldHint>
+                                <FieldError message={formErrors.area_maps_url} />
+                            </Field>
+                        </div>
+
                         <Field>
                             <FieldLabel htmlFor="tentang_desa">Ringkasan Tentang Desa</FieldLabel>
                             <Textarea id="tentang_desa" rows={3} value={form.data.tentang_desa} onChange={(e) => form.setData('tentang_desa', e.target.value)} />
@@ -253,6 +326,71 @@ export default function VillageProfile({ profile }: { profile: VillageProfileTyp
                             <Textarea id="misi" rows={4} value={form.data.misi} onChange={(e) => form.setData('misi', e.target.value)} />
                             <FieldHint>Tulis satu poin misi per baris.</FieldHint>
                         </Field>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Slider Foto Beranda (Maksimal 3 Foto)</CardTitle>
+                        <CardDescription>
+                            Foto suasana, lingkungan, atau potensi unggulan desa yang tampil sebagai slider utama di halaman beranda (rasio ideal 16:9 / lanskap).
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-5 lg:grid-cols-3">
+                        {form.data.hero_slides.map((slide, idx) => (
+                            <div key={idx} className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+                                <p className="font-heading text-sm font-bold text-foreground">Slide {idx + 1}</p>
+                                <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg border border-dashed border-input bg-muted">
+                                    {slidePreviews[idx] ? (
+                                        <img
+                                            src={slidePreviews[idx] as string}
+                                            alt={`Pratinjau foto slider ${idx + 1}`}
+                                            className="h-full w-full object-cover"
+                                        />
+                                    ) : (
+                                        <ImagePlus className="h-7 w-7 text-muted-foreground" aria-hidden="true" />
+                                    )}
+                                </div>
+                                <Field>
+                                    <FieldLabel htmlFor={`slide_image_${idx}`}>Foto Slide {idx + 1}</FieldLabel>
+                                    <input
+                                        id={`slide_image_${idx}`}
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp"
+                                        onChange={(e) => handleSlideImage(idx, e)}
+                                        className="block w-full text-xs text-muted-foreground file:mr-2 file:cursor-pointer file:rounded-lg file:border file:border-input file:bg-card file:px-2.5 file:py-1.5 file:text-xs file:font-medium file:text-foreground hover:file:bg-muted"
+                                    />
+                                    <FieldHint>PNG, JPG, WebP maks. 4 MB (otomatis dikonversi WebP).</FieldHint>
+                                    <FieldError message={formErrors[`hero_slides.${idx}.image`]} />
+                                </Field>
+                                {slidePreviews[idx] && (
+                                    <Button type="button" variant="outline" size="sm" onClick={() => handleRemoveSlide(idx)}>
+                                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                        Hapus Foto
+                                    </Button>
+                                )}
+                                <Field>
+                                    <FieldLabel htmlFor={`slide_title_${idx}`}>Judul (Opsional)</FieldLabel>
+                                    <Input
+                                        id={`slide_title_${idx}`}
+                                        value={slide.title}
+                                        onChange={(e) => handleSlideText(idx, 'title', e.target.value)}
+                                        placeholder="Contoh: Panorama Persawahan"
+                                    />
+                                    <FieldError message={formErrors[`hero_slides.${idx}.title`]} />
+                                </Field>
+                                <Field>
+                                    <FieldLabel htmlFor={`slide_caption_${idx}`}>Keterangan Singkat (Opsional)</FieldLabel>
+                                    <Input
+                                        id={`slide_caption_${idx}`}
+                                        value={slide.caption}
+                                        onChange={(e) => handleSlideText(idx, 'caption', e.target.value)}
+                                        placeholder="Deskripsi singkat lokasi..."
+                                    />
+                                    <FieldError message={formErrors[`hero_slides.${idx}.caption`]} />
+                                </Field>
+                            </div>
+                        ))}
                     </CardContent>
                 </Card>
 

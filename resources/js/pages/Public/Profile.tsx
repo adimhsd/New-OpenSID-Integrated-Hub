@@ -1,18 +1,21 @@
 import { Head } from '@inertiajs/react';
-import { Mail, MapPin, Phone, Globe, UserRound } from 'lucide-react';
+import { ExternalLink, Globe, Mail, MapPin, Phone, UserRound } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import type { VillageProfile } from '@/types';
+import type { GoogleMapPayload, VillageProfile } from '@/types';
 
 export default function Profile({
     profile,
     headOfficial,
+    officeMap,
     stats,
     dusuns,
 }: {
     profile: VillageProfile;
     headOfficial?: { id: number; name: string; jabatan: string; nip: string | null; photo_url: string | null } | null;
+    officeMap?: GoogleMapPayload;
     stats: { dusun: number; rw: number; rt: number };
     dusuns: Array<{ id: number; nama: string; kepala_dusun_nama: string | null; rws_count: number; rts_count: number }>;
 }) {
@@ -158,6 +161,30 @@ export default function Profile({
                                     <Globe className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                                     <span className="truncate text-foreground">{profile.website_desa}</span>
                                 </p>
+                            )}
+                            {officeMap?.embed_url && (
+                                <div className="space-y-2.5 pt-2">
+                                    <iframe
+                                        title={`Peta lokasi kantor ${villageFull}`}
+                                        src={officeMap.embed_url}
+                                        loading="lazy"
+                                        referrerPolicy="no-referrer-when-downgrade"
+                                        className="h-52 w-full rounded-lg border border-border bg-muted"
+                                    />
+                                    {officeMap.latitude != null && officeMap.longitude != null && (
+                                        <p className="font-mono text-[11px] text-muted-foreground">
+                                            Koordinat: {officeMap.latitude}, {officeMap.longitude}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
+                            {officeMap?.open_url && (
+                                <Button asChild variant="outline" size="sm" className="w-full">
+                                    <a href={officeMap.open_url} target="_blank" rel="noreferrer">
+                                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                                        Buka di Google Maps
+                                    </a>
+                                </Button>
                             )}
                         </CardContent>
                     </Card>

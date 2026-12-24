@@ -3,6 +3,8 @@ import {
     ArrowRight,
     Building2,
     CalendarDays,
+    ChevronLeft,
+    ChevronRight,
     FileText,
     Landmark,
     MapPin,
@@ -12,13 +14,16 @@ import {
     Store,
     UsersRound,
 } from 'lucide-react';
+import * as React from 'react';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PublicLayout } from '@/layouts/PublicLayout';
+import { cn } from '@/lib/utils';
 import {
     formatDateId,
+    type ActiveHeroSlide,
     type AgendaItem,
     type ArticleItem,
     type GalleryItemType,
@@ -43,6 +48,7 @@ interface HomeProps {
     officials: Array<{ id: number; name: string; jabatan: string; photo_url: string | null }>;
     latestGallery: GalleryItemType[];
     featuredProducts: ProductItem[];
+    heroSlides?: ActiveHeroSlide[];
 }
 
 const pillars = [
@@ -104,8 +110,24 @@ export default function Home({
     officials,
     latestGallery,
     featuredProducts,
+    heroSlides = [],
 }: HomeProps) {
     const villageFull = `${profile.sebutan_desa} ${profile.nama_desa}`;
+    const [activeSlide, setActiveSlide] = React.useState(0);
+    const [paused, setPaused] = React.useState(false);
+
+    React.useEffect(() => {
+        if (heroSlides.length <= 1 || paused) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const timer = window.setInterval(() => {
+            setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+        }, 5500);
+        return () => window.clearInterval(timer);
+    }, [heroSlides.length, paused]);
+
+    const currentSlide = heroSlides[activeSlide] ?? heroSlides[0];
+    const goPrev = () => setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
+    const goNext = () => setActiveSlide((prev) => (prev + 1) % heroSlides.length);
 
     return (
         <PublicLayout>
@@ -113,11 +135,83 @@ export default function Home({
 
             {/* Hero */}
             <section className="border-b border-border bg-gradient-to-b from-blue-50/80 via-white to-background">
-                <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+                <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+                    {currentSlide && (
+                        <div
+                            className="relative mb-8 overflow-hidden rounded-2xl border border-border bg-slate-900 shadow-sm"
+                            role="region"
+                            aria-roledescription="carousel"
+                            aria-label={`Galeri lingkungan ${villageFull}`}
+                            onMouseEnter={() => setPaused(true)}
+                            onMouseLeave={() => setPaused(false)}
+                            onFocus={() => setPaused(true)}
+                            onBlur={() => setPaused(false)}
+                        >
+                            <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
+                                <img
+                                    src={currentSlide.image_url}
+                                    alt={currentSlide.title || `Suasana ${villageFull} ${activeSlide + 1}`}
+                                    className="h-full w-full object-cover"
+                                />
+                                {(currentSlide.title || currentSlide.caption) && (
+                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent p-4 pt-12 text-white sm:p-6 sm:pt-16">
+                                        {currentSlide.title && (
+                                            <p className="font-heading text-base font-bold sm:text-xl">
+                                                {currentSlide.title}
+                                            </p>
+                                        )}
+                                        {currentSlide.caption && (
+                                            <p className="mt-0.5 max-w-2xl text-xs text-slate-100 sm:text-sm">
+                                                {currentSlide.caption}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            {heroSlides.length > 1 && (
+                                <>
+                                    <Button
+                                        type="button"
+                                        size="icon"
+                                        variant="outline"
+                                        aria-label="Slide sebelumnya"
+                                        onClick={goPrev}
+                                        className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border-white/40 bg-white/85 text-slate-900 hover:bg-white"
+                                    >
+                                        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        size="icon"
+                                        variant="outline"
+                                        aria-label="Slide berikutnya"
+                                        onClick={goNext}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border-white/40 bg-white/85 text-slate-900 hover:bg-white"
+                                    >
+                                        <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                                    </Button>
+                                    <div className="absolute bottom-3 right-4 flex items-center gap-1.5 sm:bottom-4 sm:right-6">
+                                        {heroSlides.map((_, idx) => (
+                                            <button
+                                                key={idx}
+                                                type="button"
+                                                aria-label={`Pilih slide ${idx + 1}`}
+                                                aria-pressed={idx === activeSlide}
+                                                onClick={() => setActiveSlide(idx)}
+                                                className={cn(
+                                                    'h-2.5 cursor-pointer rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+                                                    idx === activeSlide ? 'w-7 bg-white' : 'w-2.5 bg-white/60 hover:bg-white/85',
+                                                )}
+                                            />
+                                        ))}
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    )}
+
                     <div className="max-w-3xl">
-                        <Badge variant="default" className="mb-4">
-                            Portal Resmi Pemerintah {villageFull}
-                        </Badge>
                         <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
                             Transparansi Pemerintahan &amp; Penggerak Ekonomi {villageFull}
                         </h1>

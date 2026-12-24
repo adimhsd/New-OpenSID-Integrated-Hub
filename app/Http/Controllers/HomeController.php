@@ -84,6 +84,7 @@ class HomeController extends Controller
             'officials' => $officials,
             'latestGallery' => $latestGallery,
             'featuredProducts' => $featuredProducts,
+            'heroSlides' => $village->activeHeroSlides(),
         ])->withViewData([
             'seo' => [
                 'title' => config('app.name', 'OpenSID Integrated Hub').' | '.$siteName,

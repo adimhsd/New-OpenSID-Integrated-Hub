@@ -1,5 +1,5 @@
 import { Head, Link, usePage} from '@inertiajs/react';
-import { Building2, CalendarDays, HardHat, Images, MapPin, Wallet } from 'lucide-react';
+import { Building2, CalendarDays, ExternalLink, HardHat, Images, MapPin, Wallet } from 'lucide-react';
 import * as React from 'react';
 import { ProgressBar } from '@/components/charts/BarList';
 import { LeafletMap } from '@/components/map/LeafletMap';
@@ -9,21 +9,24 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { cn } from '@/lib/utils';
-import { formatDateId, formatRupiah, type DevelopmentProjectItem, type SharedProps} from '@/types';
+import { formatDateId, formatRupiah, type DevelopmentProjectItem, type GoogleMapPayload, type SharedProps } from '@/types';
 
 export default function Development({
     years,
     year,
     projects,
     center,
+    areaMap,
 }: {
     years: number[];
     year: number | null;
     projects: DevelopmentProjectItem[];
     center: [number, number];
+    areaMap?: GoogleMapPayload;
 }) {
     const { village } = usePage<SharedProps>().props;
     const [gallery, setGallery] = React.useState<DevelopmentProjectItem | null>(null);
+    const [mapMode, setMapMode] = React.useState<'gmap' | 'leaflet'>(areaMap?.embed_url ? 'gmap' : 'leaflet');
     const markers = React.useMemo(
         () =>
             projects
@@ -61,7 +64,58 @@ export default function Development({
             </div>
 
             <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-                {markers.length > 0 && <LeafletMap markers={markers} center={center} label="Peta lokasi kegiatan pembangunan desa" className="h-96" />}
+                {(areaMap?.embed_url || markers.length > 0) && (
+                    <section className="space-y-3" aria-label="Peta wilayah dan titik pembangunan">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            {areaMap?.embed_url && markers.length > 0 && (
+                                <div className="flex flex-wrap gap-2" role="group" aria-label="Pilih tampilan peta">
+                                    <button
+                                        type="button"
+                                        aria-pressed={mapMode === 'gmap'}
+                                        onClick={() => setMapMode('gmap')}
+                                        className={cn(
+                                            'min-h-11 cursor-pointer rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                            mapMode === 'gmap' ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground hover:bg-muted',
+                                        )}
+                                    >
+                                        Peta Wilayah Desa (Google Maps)
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-pressed={mapMode === 'leaflet'}
+                                        onClick={() => setMapMode('leaflet')}
+                                        className={cn(
+                                            'min-h-11 cursor-pointer rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                            mapMode === 'leaflet' ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground hover:bg-muted',
+                                        )}
+                                    >
+                                        Titik Kegiatan Pembangunan
+                                    </button>
+                                </div>
+                            )}
+                            {areaMap?.open_url && (
+                                <Button asChild variant="outline" size="sm">
+                                    <a href={areaMap.open_url} target="_blank" rel="noreferrer">
+                                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                                        Buka Area Desa di Google Maps
+                                    </a>
+                                </Button>
+                            )}
+                        </div>
+
+                        {mapMode === 'gmap' && areaMap?.embed_url ? (
+                            <iframe
+                                title={`Peta wilayah ${village.sebutan_desa} ${village.nama_desa} (Google Maps)`}
+                                src={areaMap.embed_url}
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                                className="h-96 w-full rounded-xl border border-border bg-muted"
+                            />
+                        ) : (
+                            markers.length > 0 && <LeafletMap markers={markers} center={center} label="Peta lokasi kegiatan pembangunan desa" className="h-96" />
+                        )}
+                    </section>
+                )}
 
                 {projects.length === 0 ? (
                     <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Belum ada kegiatan pembangunan yang dipublikasikan.</p>

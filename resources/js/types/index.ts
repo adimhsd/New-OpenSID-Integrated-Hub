@@ -25,6 +25,26 @@ export interface VillageSummary {
     logo_url: string | null;
 }
 
+export interface HeroSlideSlot {
+    index: number;
+    image_url: string | null;
+    title: string | null;
+    caption: string | null;
+}
+
+export interface ActiveHeroSlide {
+    image_url: string;
+    title: string | null;
+    caption: string | null;
+}
+
+export interface GoogleMapPayload {
+    embed_url: string | null;
+    open_url: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+}
+
 export interface VillageProfile extends VillageSummary {
     id: number;
     kode_desa: string | null;
@@ -43,6 +63,9 @@ export interface VillageProfile extends VillageSummary {
     logo_path: string | null;
     latitude: number | null;
     longitude: number | null;
+    office_maps_url?: string | null;
+    area_maps_url?: string | null;
+    hero_slides_data?: HeroSlideSlot[];
     social_links: {
         facebook?: string | null;
         instagram?: string | null;

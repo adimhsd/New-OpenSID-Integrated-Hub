@@ -47,6 +47,74 @@ class Milestone2PortalCmsTest extends TestCase
                 ->where('headOfficial.photo_url', Storage::disk('public_uploads')->url('perangkat/kades-test.webp')));
     }
 
+    public function test_google_maps_helper_and_village_profile_slider_and_maps_update(): void
+    {
+        // Normalisasi & validasi URL Google Maps
+        $iframe = '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3" width="600" height="450"></iframe>';
+        $this->assertSame(
+            'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3',
+            \App\Support\GoogleMapsHelper::normalizeInput($iframe),
+        );
+        $this->assertSame(
+            'https://share.google/MbhsPdpW6w9GL9wz2',
+            \App\Support\GoogleMapsHelper::normalizeInput('https://share.google/MbhsPdpW6w9GL9wz2'),
+        );
+        $this->assertSame(
+            'https://www.google.com/maps?q=-6.9175,108.485',
+            \App\Support\GoogleMapsHelper::normalizeInput('-6.9175, 108.485'),
+        );
+
+        foreach (['https://evil.example/map', 'javascript:alert(1)'] as $bad) {
+            try {
+                \App\Support\GoogleMapsHelper::normalizeInput($bad);
+                $this->fail("Seharusnya menolak URL tidak valid: {$bad}");
+            } catch (\InvalidArgumentException) {
+                $this->assertTrue(true);
+            }
+        }
+
+        // Admin menyimpan tautan Google Maps & 3 foto slider beranda
+        $admin = User::query()->where('username', 'admindesa')->firstOrFail();
+        $profile = \App\Models\VillageProfile::current();
+
+        $this->actingAs($admin)->post('/admin/identitas-desa', [
+            'nama_desa' => $profile->nama_desa,
+            'sebutan_desa' => $profile->sebutan_desa,
+            'sebutan_kepala_desa' => $profile->sebutan_kepala_desa,
+            'sebutan_wilayah_dusun' => $profile->sebutan_wilayah_dusun,
+            'nama_kecamatan' => $profile->nama_kecamatan,
+            'nama_kabupaten' => $profile->nama_kabupaten,
+            'nama_provinsi' => $profile->nama_provinsi,
+            'office_maps_url' => 'https://share.google/MbhsPdpW6w9GL9wz2',
+            'area_maps_url' => $iframe,
+            'hero_slides' => [
+                ['title' => 'Panorama Sawah', 'caption' => 'Hamparan hijau pagi hari', 'image' => UploadedFile::fake()->image('s1.jpg')],
+                ['title' => 'Balai Desa', 'caption' => 'Pelayanan warga', 'image' => UploadedFile::fake()->image('s2.jpg')],
+                ['title' => 'Wisata Desa', 'caption' => 'Potensi lokal', 'image' => UploadedFile::fake()->image('s3.jpg')],
+            ],
+        ])->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Portal Resmi Pemerintah Desa Babakanmulya', false)
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+                ->component('Home')
+                ->has('heroSlides', 3)
+                ->where('heroSlides.0.title', 'Panorama Sawah'));
+
+        $this->get('/profil')
+            ->assertOk()
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+                ->component('Public/Profile')
+                ->where('officeMap.open_url', 'https://share.google/MbhsPdpW6w9GL9wz2'));
+
+        $this->get('/pembangunan')
+            ->assertOk()
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+                ->component('Public/Development')
+                ->where('areaMap.embed_url', 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3'));
+    }
+
     public function test_article_detail_renders_opengraph_and_increments_views_while_draft_is_404(): void
     {
         $published = Article::query()->published()->firstOrFail();

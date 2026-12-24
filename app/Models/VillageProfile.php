@@ -13,7 +13,7 @@ class VillageProfile extends Model
 {
     public const CACHE_KEY = 'village_profile.current';
 
-    protected $appends = ['logo_url', 'office_photo_url'];
+    protected $appends = ['logo_url', 'office_photo_url', 'hero_slides_data'];
 
     /**
      * @return array<string, string>
@@ -22,6 +22,7 @@ class VillageProfile extends Model
     {
         return [
             'social_links' => 'array',
+            'hero_slides' => 'array',
             'latitude' => 'float',
             'longitude' => 'float',
         ];
@@ -61,5 +62,46 @@ class VillageProfile extends Model
         return Attribute::get(fn () => $this->office_photo_path
             ? Storage::disk('public_uploads')->url($this->office_photo_path)
             : null);
+    }
+
+    /**
+     * @return Attribute<array<int, array{index: int, image_url: string|null, title: string|null, caption: string|null}>, never>
+     */
+    protected function heroSlidesData(): Attribute
+    {
+        return Attribute::get(function () {
+            $stored = is_array($this->hero_slides) ? $this->hero_slides : [];
+            $disk = Storage::disk('public_uploads');
+            $slots = [];
+
+            for ($i = 0; $i < 3; $i++) {
+                $slot = is_array($stored[$i] ?? null) ? $stored[$i] : [];
+                $path = ! empty($slot['path']) && is_string($slot['path']) ? $slot['path'] : null;
+                $slots[] = [
+                    'index' => $i,
+                    'image_url' => $path ? $disk->url($path) : null,
+                    'title' => isset($slot['title']) && $slot['title'] !== '' ? (string) $slot['title'] : null,
+                    'caption' => isset($slot['caption']) && $slot['caption'] !== '' ? (string) $slot['caption'] : null,
+                ];
+            }
+
+            return $slots;
+        });
+    }
+
+    /**
+     * @return list<array{image_url: string, title: string|null, caption: string|null}>
+     */
+    public function activeHeroSlides(): array
+    {
+        return collect($this->hero_slides_data)
+            ->filter(fn (array $slot) => ! empty($slot['image_url']))
+            ->map(fn (array $slot) => [
+                'image_url' => (string) $slot['image_url'],
+                'title' => $slot['title'],
+                'caption' => $slot['caption'],
+            ])
+            ->values()
+            ->all();
     }
 }
