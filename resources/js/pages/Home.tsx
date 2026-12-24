@@ -406,7 +406,7 @@ export default function Home({
                             <div className="space-y-3">
                                 {upcomingAgendas.map((ag) => (
                                     <Card key={ag.id}>
-                                        <CardContent className="space-y-1.5 p-4">
+                                        <CardContent className="space-y-1.5 p-4 sm:p-4 sm:pt-4">
                                             <div className="flex items-center gap-1.5 text-xs font-medium text-primary">
                                                 <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                                                 <span>{formatDateId(ag.start_at, true)}</span>
@@ -445,13 +445,13 @@ export default function Home({
                             {officials.map((o) => (
                                 <Card key={o.id} className="overflow-hidden text-center">
                                     {o.photo_url ? (
-                                        <img src={o.photo_url} alt={o.name} className="aspect-[4/5] w-full object-cover" />
+                                        <img src={o.photo_url} alt={o.name} className="aspect-[4/5] w-full object-cover object-top" />
                                     ) : (
                                         <div className="flex aspect-[4/5] w-full items-center justify-center bg-muted text-muted-foreground">
                                             <UsersRound className="h-12 w-12 opacity-40" aria-hidden="true" />
                                         </div>
                                     )}
-                                    <CardContent className="p-4">
+                                    <CardContent className="p-4 sm:p-4 sm:pt-4">
                                         <p className="font-heading text-sm font-bold text-foreground">{o.name}</p>
                                         <p className="mt-0.5 text-xs text-muted-foreground">{o.jabatan}</p>
                                     </CardContent>
