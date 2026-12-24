@@ -7,10 +7,12 @@ use App\Models\Dusun;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductImage;
+use App\Support\GoogleMapsHelper;
 use App\Support\ImageUploader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -62,8 +64,7 @@ class MerchantWorkspaceController extends Controller
             'dusun_id' => ['nullable', 'exists:dusuns,id'],
             'address' => ['nullable', 'string', 'max:300'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'maps_url' => ['nullable', 'string', 'max:1500'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ], [
@@ -71,6 +72,17 @@ class MerchantWorkspaceController extends Controller
             'whatsapp_number.required' => 'Nomor WhatsApp pemesanan wajib diisi.',
             'social_media_url.url' => 'Tautan media sosial harus berupa URL yang valid (contoh: https://instagram.com/namaakun).',
         ]);
+
+        try {
+            $normalizedMapsUrl = GoogleMapsHelper::normalizeInput($validated['maps_url'] ?? null);
+        } catch (\InvalidArgumentException $e) {
+            throw ValidationException::withMessages(['maps_url' => $e->getMessage()]);
+        }
+
+        $coords = GoogleMapsHelper::extractCoords($normalizedMapsUrl);
+        $validated['maps_url'] = $normalizedMapsUrl;
+        $validated['latitude'] = $coords['lat'] ?? null;
+        $validated['longitude'] = $coords['lng'] ?? null;
 
         if ($request->hasFile('logo')) {
             ImageUploader::delete($unit->logo_path);

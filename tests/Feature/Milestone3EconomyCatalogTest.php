@@ -93,7 +93,6 @@ class Milestone3EconomyCatalogTest extends TestCase
     {
         $response = $this->post('/pasar-umkm/daftar', [
             'name' => 'Rudi Hartono',
-            'username' => 'tokorudi',
             'email' => 'rudi@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
@@ -112,15 +111,26 @@ class Milestone3EconomyCatalogTest extends TestCase
             'verification_status' => 'pending',
         ]);
 
+        $user = User::query()->where('email', 'rudi@example.com')->firstOrFail();
+        $this->assertNotEmpty($user->username);
+
         $unit = BusinessUnit::query()->where('name', 'Keripik Pisang Kang Rudi')->firstOrFail();
         $this->assertSame('Instagram', $unit->social_media_label);
+
+        $this->post('/logout');
+        $this->assertGuest();
+
+        $this->post('/login', [
+            'login' => 'rudi@example.com',
+            'password' => 'password123',
+        ])->assertRedirect('/pasar-umkm/kelola');
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_umkm_social_media_validation_and_profile_update(): void
     {
         $this->post('/pasar-umkm/daftar', [
             'name' => 'Uji XSS',
-            'username' => 'ujixss',
             'email' => 'ujixss@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
@@ -135,19 +145,30 @@ class Milestone3EconomyCatalogTest extends TestCase
         $this->actingAs($pelapak)->post('/pasar-umkm/kelola/profil', [
             'name' => $store->name,
             'whatsapp_number' => $store->whatsapp_number,
+            'maps_url' => 'https://evil.example/pin',
+        ])->assertSessionHasErrors('maps_url');
+
+        $this->actingAs($pelapak)->post('/pasar-umkm/kelola/profil', [
+            'name' => $store->name,
+            'whatsapp_number' => $store->whatsapp_number,
             'social_media_url' => 'https://www.tiktok.com/@opakibusiti',
+            'maps_url' => 'https://share.google/MbhsPdpW6w9GL9wz2',
         ])->assertSessionHasNoErrors()->assertSessionHas('success');
 
         $store->refresh();
         $this->assertSame('https://www.tiktok.com/@opakibusiti', $store->social_media_url);
         $this->assertSame('TikTok', $store->social_media_label);
+        $this->assertSame('https://share.google/MbhsPdpW6w9GL9wz2', $store->maps_url);
+        $this->assertSame('https://share.google/MbhsPdpW6w9GL9wz2', $store->maps_open_url);
 
         $this->get("/pasar-umkm/toko/{$store->slug}")
             ->assertOk()
             ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
                 ->component('Public/Catalog/StoreShow')
                 ->where('store.social_media_url', 'https://www.tiktok.com/@opakibusiti')
-                ->where('store.social_media_label', 'TikTok'));
+                ->where('store.social_media_label', 'TikTok')
+                ->where('store.maps_url', 'https://share.google/MbhsPdpW6w9GL9wz2')
+                ->where('store.maps_open_url', 'https://share.google/MbhsPdpW6w9GL9wz2'));
     }
 
     public function test_workspace_ownership_and_admin_moderation_workflow(): void

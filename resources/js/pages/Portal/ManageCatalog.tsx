@@ -67,8 +67,9 @@ export default function ManageCatalog({
         dusun_id: unit.dusun_id ? String(unit.dusun_id) : '',
         address: unit.address ?? '',
         description: unit.description ?? '',
-        latitude: unit.latitude?.toString() ?? '',
-        longitude: unit.longitude?.toString() ?? '',
+        maps_url:
+            unit.maps_url ??
+            (unit.latitude !== null && unit.longitude !== null ? `${unit.latitude}, ${unit.longitude}` : ''),
         logo: null as File | null,
         cover: null as File | null,
     });
@@ -405,16 +406,30 @@ export default function ManageCatalog({
                                 <FieldLabel htmlFor="u_desc">Deskripsi Usaha</FieldLabel>
                                 <Textarea id="u_desc" rows={3} value={profileForm.data.description} onChange={(e) => profileForm.setData('description', e.target.value)} />
                             </Field>
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <Field>
-                                    <FieldLabel htmlFor="u_lat">Latitude Peta (Opsional)</FieldLabel>
-                                    <Input id="u_lat" value={profileForm.data.latitude} onChange={(e) => profileForm.setData('latitude', e.target.value)} placeholder="-6.9175000" />
-                                </Field>
-                                <Field>
-                                    <FieldLabel htmlFor="u_lng">Longitude Peta (Opsional)</FieldLabel>
-                                    <Input id="u_lng" value={profileForm.data.longitude} onChange={(e) => profileForm.setData('longitude', e.target.value)} placeholder="108.4850000" />
-                                </Field>
-                            </div>
+                            <Field>
+                                <FieldLabel htmlFor="u_maps">Pin Lokasi Google Maps (Opsional)</FieldLabel>
+                                <Input
+                                    id="u_maps"
+                                    value={profileForm.data.maps_url}
+                                    onChange={(e) => profileForm.setData('maps_url', e.target.value)}
+                                    placeholder="https://maps.app.goo.gl/... atau https://share.google/... atau -6.9175, 108.485"
+                                />
+                                <FieldHint>
+                                    Buka Google Maps, arahkan pin ke lokasi usaha, pilih Bagikan &rarr; Salin tautan, lalu tempel di sini.
+                                </FieldHint>
+                                <FieldError message={profileForm.errors.maps_url} />
+                                {unit.maps_open_url && (
+                                    <a
+                                        href={unit.maps_open_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                                    >
+                                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                        Lihat pin lokasi tersimpan di Google Maps
+                                    </a>
+                                )}
+                            </Field>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <Field>
                                     <FieldLabel htmlFor="u_logo">Logo / Foto Usaha</FieldLabel>

@@ -133,6 +133,14 @@ export default function ChannelCatalog({
                                             </a>
                                         </Button>
                                     )}
+                                    {officialUnit?.maps_open_url && (
+                                        <Button asChild variant="outline">
+                                            <a href={officialUnit.maps_open_url} target="_blank" rel="noopener noreferrer">
+                                                <MapPin className="h-4 w-4" aria-hidden="true" />
+                                                Lokasi Peta
+                                            </a>
+                                        </Button>
+                                    )}
                                     <Button asChild variant="outline">
                                         <Link href={`${basePath}/kelola`}>
                                             Kelola {channelType === 'bumdes' ? 'BUMDes' : 'KDMP'}

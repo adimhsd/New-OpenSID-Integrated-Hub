@@ -21,7 +21,6 @@ export default function RegisterUmkm({
 
     const form = useForm({
         name: '',
-        username: '',
         email: '',
         password: '',
         password_confirmation: '',
@@ -89,16 +88,12 @@ export default function RegisterUmkm({
                                         <FieldError message={form.errors.name} />
                                     </Field>
                                     <Field>
-                                        <FieldLabel htmlFor="username" required>Username Login</FieldLabel>
-                                        <Input id="username" value={form.data.username} onChange={(e) => form.setData('username', e.target.value)} placeholder="contoh: warungsiti" />
-                                        <FieldError message={form.errors.username} />
+                                        <FieldLabel htmlFor="email" required>Email</FieldLabel>
+                                        <Input id="email" type="email" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
+                                        <FieldHint>Digunakan untuk masuk ke dashboard UMKM.</FieldHint>
+                                        <FieldError message={form.errors.email} />
                                     </Field>
                                 </div>
-                                <Field>
-                                    <FieldLabel htmlFor="email" required>Email</FieldLabel>
-                                    <Input id="email" type="email" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
-                                    <FieldError message={form.errors.email} />
-                                </Field>
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <Field>
                                         <FieldLabel htmlFor="password" required>Kata Sandi</FieldLabel>

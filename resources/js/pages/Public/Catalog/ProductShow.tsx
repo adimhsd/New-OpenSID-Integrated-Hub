@@ -47,9 +47,10 @@ export default function ProductShow({
 
     const unit = product.business_unit;
     const mapsUrl =
-        unit && unit.latitude !== null && unit.longitude !== null
+        unit?.maps_open_url ??
+        (unit && unit.latitude !== null && unit.longitude !== null
             ? `https://www.google.com/maps?q=${unit.latitude},${unit.longitude}`
-            : null;
+            : null);
 
     const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
     const shareWaUrl = `https://wa.me/?text=${encodeURIComponent(

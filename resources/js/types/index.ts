@@ -291,6 +291,8 @@ export interface BusinessUnitItem {
     cover_url: string | null;
     latitude: number | null;
     longitude: number | null;
+    maps_url?: string | null;
+    maps_open_url?: string | null;
     verification_status: 'pending' | 'approved' | 'rejected' | 'suspended';
     status_label: string;
     rejection_reason: string | null;

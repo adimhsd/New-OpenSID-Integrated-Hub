@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\GoogleMapsHelper;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -27,7 +28,7 @@ class BusinessUnit extends Model
         'suspended' => 'Ditangguhkan',
     ];
 
-    protected $appends = ['logo_url', 'cover_url', 'channel_label', 'status_label', 'public_url', 'social_media_label'];
+    protected $appends = ['logo_url', 'cover_url', 'channel_label', 'status_label', 'public_url', 'social_media_label', 'maps_open_url'];
 
     /**
      * @return array<string, string>
@@ -112,6 +113,11 @@ class BusinessUnit extends Model
         }
 
         return $value;
+    }
+
+    public function getMapsOpenUrlAttribute(): ?string
+    {
+        return GoogleMapsHelper::openUrl($this->maps_url, $this->latitude, $this->longitude);
     }
 
     public function getSocialMediaLabelAttribute(): ?string

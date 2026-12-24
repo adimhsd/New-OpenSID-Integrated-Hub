@@ -17,9 +17,10 @@ export default function StoreShow({
     storeWaUrl: string;
 }) {
     const mapsUrl =
-        store.latitude !== null && store.longitude !== null
+        store.maps_open_url ??
+        (store.latitude !== null && store.longitude !== null
             ? `https://www.google.com/maps?q=${store.latitude},${store.longitude}`
-            : null;
+            : null);
 
     return (
         <PublicLayout>

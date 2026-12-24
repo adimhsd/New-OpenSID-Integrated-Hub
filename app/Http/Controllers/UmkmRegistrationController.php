@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -39,7 +40,6 @@ class UmkmRegistrationController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
             'business_name' => ['required', 'string', 'max:150'],
@@ -50,7 +50,6 @@ class UmkmRegistrationController extends Controller
             'description' => ['nullable', 'string', 'max:1500'],
         ], [
             'name.required' => 'Nama pemilik usaha wajib diisi.',
-            'username.unique' => 'Username sudah digunakan, silakan pilih yang lain.',
             'email.unique' => 'Email sudah terdaftar.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'business_name.required' => 'Nama usaha / toko wajib diisi.',
@@ -61,7 +60,7 @@ class UmkmRegistrationController extends Controller
         $user = DB::transaction(function () use ($validated) {
             $user = User::query()->create([
                 'name' => $validated['name'],
-                'username' => $validated['username'],
+                'username' => $this->uniqueUsernameFromEmail($validated['email']),
                 'email' => $validated['email'],
                 'phone' => $validated['whatsapp_number'],
                 'password' => $validated['password'],
@@ -92,5 +91,22 @@ class UmkmRegistrationController extends Controller
 
         return redirect('/pasar-umkm/kelola')
             ->with('success', 'Pendaftaran usaha berhasil! Anda sudah dapat melengkapi profil dan produk sambil menunggu verifikasi Admin Desa.');
+    }
+
+    private function uniqueUsernameFromEmail(string $email): string
+    {
+        $base = Str::limit(Str::slug(Str::before($email, '@'), '_'), 40, '');
+        if ($base === '') {
+            $base = 'umkm';
+        }
+
+        $candidate = $base;
+        $i = 2;
+        while (User::query()->where('username', $candidate)->exists()) {
+            $candidate = Str::limit($base, 40, '')."_{$i}";
+            $i++;
+        }
+
+        return $candidate;
     }
 }
