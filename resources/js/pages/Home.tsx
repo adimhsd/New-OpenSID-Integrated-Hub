@@ -109,7 +109,7 @@ export default function Home({
 
     return (
         <PublicLayout>
-            <Head title={`${villageFull} — Portal Resmi Pemerintahan & Ekonomi Desa`} />
+            <Head title="" />
 
             {/* Hero */}
             <section className="border-b border-border bg-gradient-to-b from-blue-50/80 via-white to-background">

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1E40AF">
+    <title>Offline — OpenSID Integrated Hub</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: #f8fafc;
+            color: #0f172a;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        main {
+            max-width: 26rem;
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+        }
+        img {
+            width: 72px;
+            height: 72px;
+            border-radius: 16px;
+            margin-bottom: 1rem;
+        }
+        h1 {
+            margin: 0 0 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        p {
+            margin: 0 0 1.5rem;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: #475569;
+        }
+        button {
+            min-height: 44px;
+            padding: 0 1.25rem;
+            border: none;
+            border-radius: 0.5rem;
+            background: #1e40af;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1e3a8a;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="/icons/icon-192.png" alt="Logo OpenSID Integrated Hub" width="72" height="72">
+        <h1>OpenSID Integrated Hub</h1>
+        <p>Koneksi internet sedang terputus. Periksa jaringan Anda lalu coba kembali.</p>
+        <button type="button" onclick="window.location.reload()">Muat Ulang Halaman</button>
+    </main>
+</body>
+</html>

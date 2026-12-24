@@ -51,6 +51,7 @@ export interface VillageProfile extends VillageSummary {
 }
 
 export interface SharedProps {
+    appName?: string;
     auth: {
         user: AuthUser | null;
     };

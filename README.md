@@ -1,4 +1,8 @@
-# New OpenSID Integrated Hub
+<p align="center">
+  <img src="docs/images/opensid-integrated-hub.jpg" alt="OpenSID Integrated Hub — Portal, Sistem Informasi, Ekonomi Desa" width="300">
+</p>
+
+# OpenSID Integrated Hub
 
 Platform open-source terintegrasi (**MIT License**) untuk **Portal Pemerintahan Desa**, **Sistem Informasi Desa (SID)**, dan **3 Kanal Ekonomi Desa** dengan alur pemesanan sederhana via WhatsApp (`wa.me`). Dirancang multi-desa dan siap berjalan di *shared hosting* **cPanel (MultiPHP >= 8.3)** di balik **Cloudflare** tanpa daemon Node.js di server produksi.
 
@@ -18,6 +22,7 @@ Platform open-source terintegrasi (**MIT License**) untuk **Portal Pemerintahan 
 - **Database**: MySQL 8 / MariaDB 10.11+
 - **Media**: Disk `public_uploads` (`public/uploads/`) tanpa ketergantungan `symlink()`
 - **SEO & Preview WhatsApp**: Meta tag OpenGraph dirender dari server PHP di `resources/views/app.blade.php`
+- **PWA Installable**: `manifest.json`, `offline.html`, & `sw.js` — dapat dipasang ke layar utama ponsel sebagai **OpenSID Integrated Hub**
 
 ## Setup Pengembangan Lokal (dengan Data Demo)
 

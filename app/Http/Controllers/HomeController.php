@@ -86,7 +86,7 @@ class HomeController extends Controller
             'featuredProducts' => $featuredProducts,
         ])->withViewData([
             'seo' => [
-                'title' => $siteName.' — Portal Resmi Pemerintahan & Ekonomi Desa',
+                'title' => config('app.name', 'OpenSID Integrated Hub').' | '.$siteName,
                 'description' => $village->tentang_desa ?: 'Portal resmi pemerintahan, layanan masyarakat, Pasar UMKM, BUMDes, dan Koperasi Desa Merah Putih '.$siteName,
                 'image' => $village->logo_url,
                 'url' => route('home'),

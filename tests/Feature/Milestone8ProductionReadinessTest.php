@@ -97,8 +97,33 @@ class Milestone8ProductionReadinessTest extends TestCase
             'deploy/cpanel/backup-desa.sh',
             'scripts/package-cpanel.sh',
             'docs/DEPLOYMENT_CPANEL_CLOUDFLARE.md',
+            'docs/images/opensid-integrated-hub.jpg',
+            'public/favicon.ico',
+            'public/favicon.png',
+            'public/apple-touch-icon.png',
+            'public/icons/icon-192.png',
+            'public/icons/icon-512.png',
+            'public/icons/icon-maskable-512.png',
+            'public/manifest.json',
+            'public/sw.js',
+            'public/offline.html',
         ] as $path) {
             $this->assertFileExists(base_path($path), "Berkas wajib tidak ditemukan: {$path}");
         }
+
+        $manifest = json_decode((string) file_get_contents(base_path('public/manifest.json')), true);
+        $this->assertIsArray($manifest);
+        $this->assertSame('OpenSID Integrated Hub', $manifest['name'] ?? null);
+        $this->assertSame('OpenSID Integrated Hub', $manifest['short_name'] ?? null);
+        $this->assertSame('standalone', $manifest['display'] ?? null);
+
+        $this->seed(DatabaseSeeder::class);
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('<title inertia>OpenSID Integrated Hub | Desa Babakanmulya</title>', false)
+            ->assertSee('<link rel="manifest" href="/manifest.json">', false)
+            ->assertSee('favicon.ico', false)
+            ->assertSee('apple-touch-icon.png', false)
+            ->assertSee('<meta name="apple-mobile-web-app-title" content="OpenSID Integrated Hub">', false);
     }
 }

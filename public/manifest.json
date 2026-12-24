@@ -1,0 +1,33 @@
+{
+    "id": "/",
+    "name": "OpenSID Integrated Hub",
+    "short_name": "OpenSID Integrated Hub",
+    "description": "Portal Pemerintahan Desa, Sistem Informasi Desa (SID), Pasar UMKM, BUMDes, dan Koperasi Desa Merah Putih.",
+    "lang": "id-ID",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#FFFFFF",
+    "theme_color": "#1E40AF",
+    "icons": [
+        {
+            "src": "/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

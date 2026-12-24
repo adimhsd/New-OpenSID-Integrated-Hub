@@ -29,11 +29,23 @@
     Require all denied
 </FilesMatch>
 
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "geolocation=(self), camera=(), microphone=()"
+
+    <Files "manifest.json">
+        Header set Content-Type "application/manifest+json"
+    </Files>
+
+    <Files "sw.js">
+        Header set Cache-Control "no-cache"
+    </Files>
 
     # Immutable cache for fingerprinted Vite bundles
     <FilesMatch "\.(css|js|mjs|woff2)$">

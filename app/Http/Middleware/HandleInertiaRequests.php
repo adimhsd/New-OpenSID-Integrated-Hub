@@ -25,6 +25,7 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            'appName' => config('app.name', 'OpenSID Integrated Hub'),
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,
