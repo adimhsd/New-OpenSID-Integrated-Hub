@@ -2,12 +2,17 @@
 
 use App\Http\Controllers\Admin\AgendaController;
 use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\CommunityGroupController;
 use App\Http\Controllers\Admin\ComplaintController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EconomyModerationController;
+use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\HouseholdController;
+use App\Http\Controllers\Admin\MutationController;
 use App\Http\Controllers\Admin\OfficialController;
 use App\Http\Controllers\Admin\PublicDocumentController;
+use App\Http\Controllers\Admin\ResidentController;
 use App\Http\Controllers\Admin\TerritoryController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VillageProfileController;
@@ -165,6 +170,44 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::post('/kategori', [EconomyModerationController::class, 'storeCategory'])->name('categories.store');
                 Route::put('/kategori/{category}', [EconomyModerationController::class, 'updateCategory'])->name('categories.update');
                 Route::delete('/kategori/{category}', [EconomyModerationController::class, 'destroyCategory'])->name('categories.destroy');
+            });
+
+            // M4 Master Kependudukan SID
+            Route::prefix('kependudukan')->name('population.')->group(function () {
+                Route::get('/penduduk', [ResidentController::class, 'index'])->name('residents.index');
+                Route::get('/penduduk/ekspor', [ResidentController::class, 'exportCsv'])->name('residents.export');
+                Route::get('/penduduk/template-impor', [ResidentController::class, 'downloadTemplate'])->name('residents.template');
+                Route::post('/penduduk/impor', [ResidentController::class, 'importCsv'])->name('residents.import');
+                Route::post('/penduduk', [ResidentController::class, 'store'])->name('residents.store');
+                Route::post('/penduduk/{resident}', [ResidentController::class, 'update'])->name('residents.update');
+                Route::delete('/penduduk/{resident}', [ResidentController::class, 'destroy'])->name('residents.destroy');
+
+                Route::get('/keluarga', [FamilyController::class, 'index'])->name('families.index');
+                Route::post('/keluarga', [FamilyController::class, 'store'])->name('families.store');
+                Route::put('/keluarga/{family}', [FamilyController::class, 'update'])->name('families.update');
+                Route::post('/keluarga/{family}/anggota', [FamilyController::class, 'addMember'])->name('families.members.add');
+                Route::delete('/keluarga/{family}/anggota/{resident}', [FamilyController::class, 'removeMember'])->name('families.members.remove');
+                Route::post('/keluarga/{family}/pecah', [FamilyController::class, 'split'])->name('families.split');
+                Route::delete('/keluarga/{family}', [FamilyController::class, 'destroy'])->name('families.destroy');
+
+                Route::get('/rumah-tangga', [HouseholdController::class, 'index'])->name('households.index');
+                Route::post('/rumah-tangga', [HouseholdController::class, 'store'])->name('households.store');
+                Route::put('/rumah-tangga/{household}', [HouseholdController::class, 'update'])->name('households.update');
+                Route::post('/rumah-tangga/{household}/anggota', [HouseholdController::class, 'addMember'])->name('households.members.add');
+                Route::delete('/rumah-tangga/{household}/anggota/{resident}', [HouseholdController::class, 'removeMember'])->name('households.members.remove');
+                Route::delete('/rumah-tangga/{household}', [HouseholdController::class, 'destroy'])->name('households.destroy');
+
+                Route::get('/kelompok', [CommunityGroupController::class, 'index'])->name('groups.index');
+                Route::post('/kelompok', [CommunityGroupController::class, 'store'])->name('groups.store');
+                Route::put('/kelompok/{group}', [CommunityGroupController::class, 'update'])->name('groups.update');
+                Route::post('/kelompok/{group}/anggota', [CommunityGroupController::class, 'addMember'])->name('groups.members.add');
+                Route::delete('/kelompok/{group}/anggota/{resident}', [CommunityGroupController::class, 'removeMember'])->name('groups.members.remove');
+                Route::delete('/kelompok/{group}', [CommunityGroupController::class, 'destroy'])->name('groups.destroy');
+
+                Route::get('/mutasi', [MutationController::class, 'index'])->name('mutations.index');
+                Route::post('/mutasi/penduduk-baru', [MutationController::class, 'storeBirthOrArrival'])->name('mutations.birth-arrival');
+                Route::post('/mutasi/peristiwa', [MutationController::class, 'storeStatusMutation'])->name('mutations.event');
+                Route::post('/mutasi/{resident}/pulihkan', [MutationController::class, 'restore'])->name('mutations.restore');
             });
 
             // Khusus Super Admin

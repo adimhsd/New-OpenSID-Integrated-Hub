@@ -169,6 +169,10 @@ class TerritoryController extends Controller
 
     public function destroyRt(Rt $rt): RedirectResponse
     {
+        if ($rt->families()->exists() || $rt->residents()->exists()) {
+            return back()->with('error', "RT {$rt->nomor} tidak dapat dihapus karena masih memiliki data Kartu Keluarga atau Penduduk.");
+        }
+
         $rt->delete();
 
         return back()->with('success', 'Data RT berhasil dihapus.');

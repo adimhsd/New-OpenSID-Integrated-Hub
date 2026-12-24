@@ -140,6 +140,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PortalCmsSeeder::class,
             EconomyCatalogSeeder::class,
+            PopulationSidSeeder::class,
         ]);
     }
 }

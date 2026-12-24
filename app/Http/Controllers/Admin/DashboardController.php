@@ -8,8 +8,10 @@ use App\Models\Article;
 use App\Models\BusinessUnit;
 use App\Models\CitizenComplaint;
 use App\Models\Dusun;
+use App\Models\Family;
 use App\Models\Product;
 use App\Models\PublicDocument;
+use App\Models\Resident;
 use App\Models\Rt;
 use App\Models\Rw;
 use App\Models\User;
@@ -51,6 +53,8 @@ class DashboardController extends Controller
                 'pending_complaints' => CitizenComplaint::query()->whereIn('status', ['waiting', 'processing'])->count(),
                 'pending_umkm' => BusinessUnit::query()->where('type', 'umkm')->where('verification_status', 'pending')->count(),
                 'pending_products' => Product::query()->where('approval_status', 'pending')->count(),
+                'residents' => Resident::query()->alive()->count(),
+                'families' => Family::query()->where('is_active', true)->count(),
             ],
             'roleCounts' => $roleCounts,
             'checklist' => $checklist,

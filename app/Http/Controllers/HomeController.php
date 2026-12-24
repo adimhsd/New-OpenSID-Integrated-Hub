@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Agenda;
 use App\Models\Article;
 use App\Models\Dusun;
+use App\Models\Family;
 use App\Models\GalleryItem;
 use App\Models\Product;
 use App\Models\PublicDocument;
+use App\Models\Resident;
 use App\Models\Rt;
 use App\Models\Rw;
 use App\Models\VillageOfficial;
@@ -69,6 +71,8 @@ class HomeController extends Controller
                 'officials' => VillageOfficial::query()->active()->count(),
                 'articles' => Article::query()->published()->count(),
                 'documents' => PublicDocument::query()->where('is_published', true)->where('ppid_category', '!=', 'dikecualikan')->count(),
+                'residents' => Resident::query()->alive()->count(),
+                'families' => Family::query()->where('is_active', true)->count(),
             ],
             'dusuns' => Dusun::query()
                 ->withCount(['rws', 'rts'])

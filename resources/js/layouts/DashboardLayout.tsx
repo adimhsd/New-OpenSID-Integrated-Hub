@@ -1,10 +1,13 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    Activity,
     Building2,
     CalendarDays,
     CheckSquare,
     ExternalLink,
     FileText,
+    Home as HomeIcon,
+    IdCard,
     Images,
     Landmark,
     LayoutDashboard,
@@ -67,6 +70,16 @@ export function DashboardLayout({
                 { label: 'Identitas Desa', href: '/admin/identitas-desa', icon: Building2, show: isVillageAdmin },
                 { label: 'Wilayah (Dusun/RW/RT)', href: '/admin/wilayah', icon: Map, show: isVillageAdmin },
                 { label: 'Perangkat Desa', href: '/admin/perangkat-desa', icon: UsersRound, show: isVillageAdmin },
+            ],
+        },
+        {
+            heading: 'Kependudukan (SID)',
+            items: [
+                { label: 'Data Penduduk', href: '/admin/kependudukan/penduduk', icon: IdCard, show: isVillageAdmin },
+                { label: 'Kartu Keluarga (KK)', href: '/admin/kependudukan/keluarga', icon: Users, show: isVillageAdmin },
+                { label: 'Rumah Tangga (RTM)', href: '/admin/kependudukan/rumah-tangga', icon: HomeIcon, show: isVillageAdmin },
+                { label: 'Kelompok Warga', href: '/admin/kependudukan/kelompok', icon: UsersRound, show: isVillageAdmin },
+                { label: 'Mutasi & Peristiwa', href: '/admin/kependudukan/mutasi', icon: Activity, show: isVillageAdmin },
             ],
         },
         {

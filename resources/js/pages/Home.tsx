@@ -35,6 +35,8 @@ interface HomeProps {
         officials: number;
         articles: number;
         documents: number;
+        residents: number;
+        families: number;
     };
     latestArticles: ArticleItem[];
     upcomingAgendas: AgendaItem[];
@@ -138,10 +140,10 @@ export default function Home({
 
                     <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                         {[
+                            { label: 'Penduduk Aktif', value: stats.residents, icon: UsersRound },
+                            { label: 'Kartu Keluarga', value: stats.families, icon: Building2 },
                             { label: profile.sebutan_wilayah_dusun, value: stats.dusun, icon: MapPin },
-                            { label: 'RW / RT', value: `${stats.rw} / ${stats.rt}`, icon: Building2 },
                             { label: 'Berita Terbit', value: stats.articles, icon: Newspaper },
-                            { label: 'Dokumen Publik', value: stats.documents, icon: FileText },
                         ].map((s) => {
                             const Icon = s.icon;
                             return (

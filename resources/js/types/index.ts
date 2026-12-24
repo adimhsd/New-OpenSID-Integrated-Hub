@@ -304,3 +304,122 @@ export interface ProductItem {
 export function formatRupiah(amount: number | null | undefined): string {
     return `Rp${Number(amount ?? 0).toLocaleString('id-ID')}`;
 }
+
+export interface RtOptionItem {
+    id: number;
+    label: string;
+}
+
+export interface PopulationLookupsType {
+    genders: RoleOption[];
+    religions: string[];
+    educations: string[];
+    occupations: string[];
+    marital_statuses: string[];
+    blood_types: string[];
+    citizenships: string[];
+    social_classes: string[];
+    resident_types: RoleOption[];
+    status_dasar: RoleOption[];
+    shdk: RoleOption[];
+    rtm_relations: RoleOption[];
+    group_categories: string[];
+    event_types: RoleOption[];
+    death_causes: string[];
+}
+
+export interface ResidentEventItem {
+    id: number;
+    resident_id: number;
+    resident?: { id: number; nik: string; nama: string; status_dasar: string } | null;
+    family?: { id: number; no_kk: string } | null;
+    target_family?: { id: number; no_kk: string } | null;
+    recorder?: { id: number; name: string } | null;
+    event_type: string;
+    event_label: string;
+    previous_status: string | null;
+    new_status: string;
+    event_date: string;
+    report_date: string;
+    destination_address: string | null;
+    death_cause: string | null;
+    notes: string | null;
+}
+
+export interface ResidentItem {
+    id: number;
+    nik: string;
+    nama: string;
+    family_id: number | null;
+    family?: { id: number; no_kk: string } | null;
+    no_kk_sebelumnya: string | null;
+    shdk: string;
+    shdk_label: string;
+    household_id: number | null;
+    rtm_hubungan: string | null;
+    rt_id: number | null;
+    wilayah_label: string | null;
+    jenis_kelamin: 'L' | 'P';
+    tempat_lahir: string;
+    tanggal_lahir: string;
+    age: number | null;
+    agama: string;
+    pendidikan: string;
+    pekerjaan: string;
+    status_kawin: string;
+    golongan_darah: string;
+    kewarganegaraan: string;
+    nama_ayah: string | null;
+    nik_ayah: string | null;
+    nama_ibu: string | null;
+    nik_ibu: string | null;
+    alamat: string | null;
+    telepon: string | null;
+    email: string | null;
+    foto_url: string | null;
+    status_penduduk: string;
+    status_dasar: string;
+    status_dasar_label: string;
+    catatan: string | null;
+    events?: ResidentEventItem[];
+}
+
+export interface FamilyItem {
+    id: number;
+    no_kk: string;
+    kepala_keluarga_id: number | null;
+    kepala_keluarga?: { id: number; nik: string; nama: string; status_dasar?: string } | null;
+    rt_id: number | null;
+    rt?: { id: number; nomor: string; rw?: { nomor: string; dusun?: { nama: string } } } | null;
+    alamat: string | null;
+    kelas_sosial: string | null;
+    is_active: boolean;
+    living_members_count?: number;
+    members?: ResidentItem[];
+}
+
+export interface HouseholdItem {
+    id: number;
+    no_rtm: string;
+    kepala_rtm_id: number | null;
+    kepala_rumah_tangga?: { id: number; nik: string; nama: string } | null;
+    rt_id: number | null;
+    alamat: string | null;
+    bdt_number: string | null;
+    is_active: boolean;
+    living_members_count?: number;
+    members?: Array<{ id: number; nik: string; nama: string; rtm_hubungan: string | null; status_dasar: string }>;
+}
+
+export interface CommunityGroupItem {
+    id: number;
+    nama: string;
+    kode: string;
+    kategori: string;
+    ketua_resident_id: number | null;
+    ketua?: { id: number; nik: string; nama: string } | null;
+    keterangan: string | null;
+    is_active: boolean;
+    members_count?: number;
+    members?: Array<{ id: number; nik: string; nama: string; pivot?: { jabatan: string; no_anggota: string | null } }>;
+}
