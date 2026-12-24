@@ -65,7 +65,7 @@ export function ProductCard({
                     </div>
                 </div>
 
-                <CardContent className="flex flex-1 flex-col justify-between gap-3 p-4">
+                <CardContent className="flex flex-1 flex-col justify-between gap-3 p-4 sm:p-4 sm:pt-4">
                     <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
                             <span className="truncate text-[11px] font-medium text-muted-foreground">

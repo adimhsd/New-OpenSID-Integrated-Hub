@@ -303,7 +303,7 @@ export default function ChannelCatalog({
                                                 />
                                             </div>
                                         )}
-                                        <CardContent className="flex items-start gap-3.5 p-4">
+                                        <CardContent className="flex items-start gap-3.5 p-4 sm:p-4 sm:pt-4">
                                             {store.logo_url ? (
                                                 <img src={store.logo_url} alt={store.name} className="h-14 w-14 shrink-0 rounded-lg border border-border object-cover" />
                                             ) : (
