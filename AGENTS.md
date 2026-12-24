@@ -37,6 +37,6 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 
 ## Git & Milestone Delivery Standard
 
-- Remote `origin`: `https://github.com/adimhsd/New-OpenSID-Integrated-Hub.git` (push via SSH `git@github.com:adimhsd/New-OpenSID-Integrated-Hub.git`, branch `main`).
+- Remote `origin`: `https://github.com/adimhsd/OpenSID-Integrated-Hub.git` (push via SSH `git@github.com:adimhsd/OpenSID-Integrated-Hub.git`, branch `main`).
 - After completing and verifying every milestone (`M1`–`M8`) with TypeScript check, Vite build, and tests passing, commit all tracked changes with a clear `feat(mX): ...` message and run `git push origin main`.
 - Never commit `.env`, secrets, `vendor/`, `node_modules/`, `public/build/`, SQLite runtime files, or files inside `public/uploads/` (except `.gitkeep`).

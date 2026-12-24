@@ -159,8 +159,8 @@ Terima kasih.
 Tanpa data penduduk atau produk fiktif. Hanya membuat *role*, profil desa awal, kategori berita/produk, template surat dasar, unit resmi BUMDes/KDMP, dan 1 akun Super Admin.
 
 ```bash
-git clone https://github.com/adimhsd/New-OpenSID-Integrated-Hub.git
-cd New-OpenSID-Integrated-Hub
+git clone https://github.com/adimhsd/OpenSID-Integrated-Hub.git
+cd OpenSID-Integrated-Hub
 
 composer install --no-dev --optimize-autoloader
 cp .env.example .env
@@ -185,8 +185,8 @@ php artisan optimize
 Dilengkapi contoh data warga, perangkat desa, berita, APBDes, proyek pembangunan, surat, UMKM, BUMDes, dan KDMP.
 
 ```bash
-git clone https://github.com/adimhsd/New-OpenSID-Integrated-Hub.git
-cd New-OpenSID-Integrated-Hub
+git clone https://github.com/adimhsd/OpenSID-Integrated-Hub.git
+cd OpenSID-Integrated-Hub
 
 composer install
 cp .env.example .env

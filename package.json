@@ -1,6 +1,6 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
-    "name": "new-opensid-integrated-hub",
+    "name": "opensid-integrated-hub",
     "license": "MIT",
     "type": "module",
     "scripts": {
