@@ -143,6 +143,16 @@ export default function ChannelCatalog({
                         </div>
                     </div>
 
+                    {officialUnit?.cover_url && (
+                        <div className="mt-5 h-36 w-full overflow-hidden rounded-xl border border-border bg-muted sm:h-48">
+                            <img
+                                src={officialUnit.cover_url}
+                                alt={`Sampul ${officialUnit.name}`}
+                                className="h-full w-full object-cover"
+                            />
+                        </div>
+                    )}
+
                     {officialUnit?.address && (
                         <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
                             <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -260,7 +270,16 @@ export default function ChannelCatalog({
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {stores.map((store) => (
                                 <Link key={store.id} href={store.public_url} className="group">
-                                    <Card className="h-full transition-colors group-hover:border-primary/40">
+                                    <Card className="h-full overflow-hidden transition-colors group-hover:border-primary/40">
+                                        {store.cover_url && (
+                                            <div className="h-24 w-full overflow-hidden border-b border-border bg-muted">
+                                                <img
+                                                    src={store.cover_url}
+                                                    alt={`Sampul ${store.name}`}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            </div>
+                                        )}
                                         <CardContent className="flex items-start gap-3.5 p-4">
                                             {store.logo_url ? (
                                                 <img src={store.logo_url} alt={store.name} className="h-14 w-14 shrink-0 rounded-lg border border-border object-cover" />

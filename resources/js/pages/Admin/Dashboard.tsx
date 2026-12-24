@@ -36,18 +36,6 @@ interface DashboardProps {
     checklist: Array<{ label: string; done: boolean }>;
 }
 
-const roadmap = [
-    { code: 'M0', label: 'Reverse Engineering OpenSID & PRD', status: 'done' },
-    { code: 'M1', label: 'Fondasi Laravel 13, RBAC, Identitas & Wilayah', status: 'done' },
-    { code: 'M2', label: 'Portal Pemerintahan Desa & CMS Publik', status: 'done' },
-    { code: 'M3', label: 'Katalog Pasar UMKM, BUMDes & KDMP (WA)', status: 'done' },
-    { code: 'M4', label: 'Master Kependudukan & State Machine Mutasi', status: 'done' },
-    { code: 'M5', label: 'Statistik, Transparansi APBDes, Pembangunan & Bantuan', status: 'done' },
-    { code: 'M6', label: 'Layanan Surat PDF & Portal Layanan Mandiri', status: 'done' },
-    { code: 'M7', label: 'Testing & Validasi Kesetaraan OpenSID', status: 'done' },
-    { code: 'M8', label: 'Paket Produksi cPanel & Cloudflare', status: 'done' },
-];
-
 export default function Dashboard({ stats, roleCounts, checklist }: DashboardProps) {
     const { auth } = usePage<SharedProps>().props;
     const isSuperAdmin = auth.user?.roles.includes('super_admin') ?? false;
@@ -194,33 +182,6 @@ export default function Dashboard({ stats, roleCounts, checklist }: DashboardPro
                     </CardContent>
                 </Card>
             </div>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Progres Roadmap Feature-by-Feature</CardTitle>
-                    <CardDescription>Status implementasi modul pada proyek desa-babakanmulya.id.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                        {roadmap.map((step) => (
-                            <div key={step.code} className="flex items-start gap-3 rounded-lg border border-border p-3 text-sm">
-                                <Badge
-                                    variant={
-                                        step.status === 'done'
-                                            ? 'success'
-                                            : step.status === 'next'
-                                              ? 'default'
-                                              : 'secondary'
-                                    }
-                                >
-                                    {step.code}
-                                </Badge>
-                                <span className="text-foreground">{step.label}</span>
-                            </div>
-                        ))}
-                    </div>
-                </CardContent>
-            </Card>
         </DashboardLayout>
     );
 }

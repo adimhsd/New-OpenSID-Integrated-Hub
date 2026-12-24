@@ -34,7 +34,16 @@ export default function StoreShow({
                         </Link>
                     </Button>
 
-                    <Card>
+                    <Card className="overflow-hidden">
+                        {store.cover_url && (
+                            <div className="h-40 w-full overflow-hidden border-b border-border bg-muted sm:h-52 md:h-60">
+                                <img
+                                    src={store.cover_url}
+                                    alt={`Sampul ${store.name}`}
+                                    className="h-full w-full object-cover"
+                                />
+                            </div>
+                        )}
                         <CardContent className="flex flex-col gap-5 p-6 md:flex-row md:items-center md:justify-between">
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                                 {store.logo_url ? (

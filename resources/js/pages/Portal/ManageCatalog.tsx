@@ -418,6 +418,13 @@ export default function ManageCatalog({
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <Field>
                                     <FieldLabel htmlFor="u_logo">Logo / Foto Usaha</FieldLabel>
+                                    {unit.logo_url && (
+                                        <img
+                                            src={unit.logo_url}
+                                            alt={`Logo ${unit.name}`}
+                                            className="mb-2 h-16 w-16 rounded-lg border border-border object-cover"
+                                        />
+                                    )}
                                     <input
                                         id="u_logo"
                                         type="file"
@@ -429,6 +436,13 @@ export default function ManageCatalog({
                                 </Field>
                                 <Field>
                                     <FieldLabel htmlFor="u_cover">Foto Sampul (Opsional)</FieldLabel>
+                                    {unit.cover_url && (
+                                        <img
+                                            src={unit.cover_url}
+                                            alt={`Sampul ${unit.name}`}
+                                            className="mb-2 h-24 w-full rounded-lg border border-border object-cover"
+                                        />
+                                    )}
                                     <input
                                         id="u_cover"
                                         type="file"
@@ -436,6 +450,8 @@ export default function ManageCatalog({
                                         onChange={(e: ChangeEvent<HTMLInputElement>) => profileForm.setData('cover', e.target.files?.[0] ?? null)}
                                         className="block text-sm text-muted-foreground file:mr-3 file:cursor-pointer file:rounded-lg file:border file:border-input file:bg-card file:px-3 file:py-2 file:text-xs file:font-medium"
                                     />
+                                    <FieldHint>Ditampilkan sebagai banner di halaman etalase toko &amp; direktori. Maks. 3 MB.</FieldHint>
+                                    <FieldError message={profileForm.errors.cover} />
                                 </Field>
                             </div>
                             <Button type="submit" disabled={profileForm.processing}>

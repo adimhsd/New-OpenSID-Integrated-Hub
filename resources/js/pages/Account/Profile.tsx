@@ -4,7 +4,7 @@ import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Input, PasswordInput } from '@/components/ui/input';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 
 export default function Profile({
@@ -71,9 +71,9 @@ export default function Profile({
                             <div className="space-y-4">
                                 <Field>
                                     <FieldLabel htmlFor="current_password">Kata Sandi Saat Ini</FieldLabel>
-                                    <Input
+                                    <PasswordInput
                                         id="current_password"
-                                        type="password"
+                                        autoComplete="current-password"
                                         value={form.data.current_password}
                                         onChange={(e) => form.setData('current_password', e.target.value)}
                                     />
@@ -83,9 +83,9 @@ export default function Profile({
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <Field>
                                         <FieldLabel htmlFor="password">Kata Sandi Baru</FieldLabel>
-                                        <Input
+                                        <PasswordInput
                                             id="password"
-                                            type="password"
+                                            autoComplete="new-password"
                                             value={form.data.password}
                                             onChange={(e) => form.setData('password', e.target.value)}
                                         />
@@ -94,9 +94,9 @@ export default function Profile({
                                     </Field>
                                     <Field>
                                         <FieldLabel htmlFor="password_confirmation">Konfirmasi Kata Sandi Baru</FieldLabel>
-                                        <Input
+                                        <PasswordInput
                                             id="password_confirmation"
-                                            type="password"
+                                            autoComplete="new-password"
                                             value={form.data.password_confirmation}
                                             onChange={(e) => form.setData('password_confirmation', e.target.value)}
                                         />
