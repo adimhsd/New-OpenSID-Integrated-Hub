@@ -176,7 +176,7 @@ export default function ProductShow({
 
                         {unit && (
                             <Card>
-                                <CardContent className="space-y-3 p-4">
+                                <CardContent className="space-y-3 p-4 sm:pt-6">
                                     <div className="flex items-center gap-3">
                                         {unit.logo_url ? (
                                             <img src={unit.logo_url} alt={unit.name} className="h-12 w-12 rounded-lg border border-border object-cover" />

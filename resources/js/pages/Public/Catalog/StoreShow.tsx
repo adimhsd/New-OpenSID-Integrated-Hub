@@ -45,7 +45,7 @@ export default function StoreShow({
                                 />
                             </div>
                         )}
-                        <CardContent className="flex flex-col gap-5 p-6 md:flex-row md:items-center md:justify-between">
+                        <CardContent className="flex flex-col gap-5 p-6 sm:pt-6 md:flex-row md:items-center md:justify-between">
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                                 {store.logo_url ? (
                                     <img
