@@ -121,11 +121,10 @@ export default function Home({
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const timer = window.setInterval(() => {
             setActiveSlide((prev) => (prev + 1) % heroSlides.length);
-        }, 5500);
+        }, 3000);
         return () => window.clearInterval(timer);
     }, [heroSlides.length, paused]);
 
-    const currentSlide = heroSlides[activeSlide] ?? heroSlides[0];
     const goPrev = () => setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
     const goNext = () => setActiveSlide((prev) => (prev + 1) % heroSlides.length);
 
@@ -136,99 +135,113 @@ export default function Home({
             {/* Hero */}
             <section className="border-b border-border bg-gradient-to-b from-blue-50/80 via-white to-background">
                 <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-                    {currentSlide && (
-                        <div
-                            className="relative mb-8 overflow-hidden rounded-2xl border border-border bg-slate-900 shadow-sm"
-                            role="region"
-                            aria-roledescription="carousel"
-                            aria-label={`Galeri lingkungan ${villageFull}`}
-                            onMouseEnter={() => setPaused(true)}
-                            onMouseLeave={() => setPaused(false)}
-                            onFocus={() => setPaused(true)}
-                            onBlur={() => setPaused(false)}
-                        >
-                            <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
-                                <img
-                                    src={currentSlide.image_url}
-                                    alt={currentSlide.title || `Suasana ${villageFull} ${activeSlide + 1}`}
-                                    className="h-full w-full object-cover"
-                                />
-                                {(currentSlide.title || currentSlide.caption) && (
-                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent p-4 pt-12 text-white sm:p-6 sm:pt-16">
-                                        {currentSlide.title && (
-                                            <p className="font-heading text-base font-bold sm:text-xl">
-                                                {currentSlide.title}
-                                            </p>
-                                        )}
-                                        {currentSlide.caption && (
-                                            <p className="mt-0.5 max-w-2xl text-xs text-slate-100 sm:text-sm">
-                                                {currentSlide.caption}
-                                            </p>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-
-                            {heroSlides.length > 1 && (
-                                <>
-                                    <Button
-                                        type="button"
-                                        size="icon"
-                                        variant="outline"
-                                        aria-label="Slide sebelumnya"
-                                        onClick={goPrev}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border-white/40 bg-white/85 text-slate-900 hover:bg-white"
+                    <div className={cn(heroSlides.length > 0 ? 'grid gap-8 lg:grid-cols-12 lg:items-center' : 'max-w-3xl')}>
+                        {heroSlides.length > 0 && (
+                            <div
+                                className="relative order-1 overflow-hidden rounded-2xl border border-border bg-slate-900 shadow-sm lg:order-2 lg:col-span-6"
+                                role="region"
+                                aria-roledescription="carousel"
+                                aria-label={`Galeri lingkungan ${villageFull}`}
+                                onMouseEnter={() => setPaused(true)}
+                                onMouseLeave={() => setPaused(false)}
+                                onFocus={() => setPaused(true)}
+                                onBlur={() => setPaused(false)}
+                            >
+                                <div className="relative h-52 w-full overflow-hidden sm:h-64 lg:h-72">
+                                    <div
+                                        className="flex h-full transition-transform duration-700 ease-in-out motion-reduce:transition-none"
+                                        style={{ transform: `translateX(-${activeSlide * 100}%)` }}
                                     >
-                                        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        size="icon"
-                                        variant="outline"
-                                        aria-label="Slide berikutnya"
-                                        onClick={goNext}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border-white/40 bg-white/85 text-slate-900 hover:bg-white"
-                                    >
-                                        <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                                    </Button>
-                                    <div className="absolute bottom-3 right-4 flex items-center gap-1.5 sm:bottom-4 sm:right-6">
-                                        {heroSlides.map((_, idx) => (
-                                            <button
-                                                key={idx}
-                                                type="button"
-                                                aria-label={`Pilih slide ${idx + 1}`}
-                                                aria-pressed={idx === activeSlide}
-                                                onClick={() => setActiveSlide(idx)}
-                                                className={cn(
-                                                    'h-2.5 cursor-pointer rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
-                                                    idx === activeSlide ? 'w-7 bg-white' : 'w-2.5 bg-white/60 hover:bg-white/85',
+                                        {heroSlides.map((slide, idx) => (
+                                            <div key={idx} className="relative h-full w-full shrink-0">
+                                                <img
+                                                    src={slide.image_url}
+                                                    alt={slide.title || `Suasana ${villageFull} ${idx + 1}`}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                                {(slide.title || slide.caption) && (
+                                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent p-4 pt-10 text-white">
+                                                        {slide.title && (
+                                                            <p className="font-heading text-sm font-bold sm:text-base">
+                                                                {slide.title}
+                                                            </p>
+                                                        )}
+                                                        {slide.caption && (
+                                                            <p className="mt-0.5 line-clamp-2 text-xs text-slate-100">
+                                                                {slide.caption}
+                                                            </p>
+                                                        )}
+                                                    </div>
                                                 )}
-                                            />
+                                            </div>
                                         ))}
                                     </div>
-                                </>
-                            )}
-                        </div>
-                    )}
+                                </div>
 
-                    <div className="max-w-3xl">
-                        <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-                            Transparansi Pemerintahan &amp; Penggerak Ekonomi {villageFull}
-                        </h1>
-                        <p className="mt-4 max-w-prose text-base leading-relaxed text-muted-foreground sm:text-lg">
-                            {profile.tentang_desa ||
-                                `Platform terintegrasi Kecamatan ${profile.nama_kecamatan}, Kabupaten ${profile.nama_kabupaten}.`}
-                        </p>
-                        <div className="mt-7 flex flex-wrap items-center gap-3">
-                            <Button asChild size="lg">
-                                <Link href="/pengaduan">
-                                    Sampaikan Pengaduan
-                                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                                </Link>
-                            </Button>
-                            <Button asChild size="lg" variant="outline">
-                                <Link href="/informasi-publik">Dokumen PPID</Link>
-                            </Button>
+                                {heroSlides.length > 1 && (
+                                    <>
+                                        <Button
+                                            type="button"
+                                            size="icon"
+                                            variant="outline"
+                                            aria-label="Slide sebelumnya"
+                                            onClick={goPrev}
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border-white/40 bg-white/85 text-slate-900 hover:bg-white"
+                                        >
+                                            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            size="icon"
+                                            variant="outline"
+                                            aria-label="Slide berikutnya"
+                                            onClick={goNext}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border-white/40 bg-white/85 text-slate-900 hover:bg-white"
+                                        >
+                                            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                                        </Button>
+                                        <div className="absolute bottom-3 right-4 flex items-center gap-1.5">
+                                            {heroSlides.map((_, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    type="button"
+                                                    aria-label={`Pilih slide ${idx + 1}`}
+                                                    aria-pressed={idx === activeSlide}
+                                                    onClick={() => setActiveSlide(idx)}
+                                                    className={cn(
+                                                        'h-2.5 cursor-pointer rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+                                                        idx === activeSlide ? 'w-7 bg-white' : 'w-2.5 bg-white/60 hover:bg-white/85',
+                                                    )}
+                                                />
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        )}
+
+                        <div className={cn(heroSlides.length > 0 ? 'order-2 lg:order-1 lg:col-span-6' : '')}>
+                            <h1 className={cn(
+                                'font-heading font-bold tracking-tight text-foreground',
+                                heroSlides.length > 0 ? 'text-2xl sm:text-4xl' : 'text-3xl sm:text-5xl',
+                            )}>
+                                Transparansi Pemerintahan &amp; Penggerak Ekonomi {villageFull}
+                            </h1>
+                            <p className="mt-4 max-w-prose text-base leading-relaxed text-muted-foreground sm:text-lg">
+                                {profile.tentang_desa ||
+                                    `Platform terintegrasi Kecamatan ${profile.nama_kecamatan}, Kabupaten ${profile.nama_kabupaten}.`}
+                            </p>
+                            <div className="mt-7 flex flex-wrap items-center gap-3">
+                                <Button asChild size="lg">
+                                    <Link href="/pengaduan">
+                                        Sampaikan Pengaduan
+                                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                                    </Link>
+                                </Button>
+                                <Button asChild size="lg" variant="outline">
+                                    <Link href="/informasi-publik">Dokumen PPID</Link>
+                                </Button>
+                            </div>
                         </div>
                     </div>
 
