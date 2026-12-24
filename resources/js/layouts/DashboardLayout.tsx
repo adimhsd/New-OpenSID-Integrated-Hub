@@ -6,6 +6,7 @@ import {
     CalendarDays,
     CheckSquare,
     ExternalLink,
+    Files,
     FileText,
     HandHeart,
     HardHat,
@@ -93,6 +94,13 @@ export function DashboardLayout({
                 { label: 'APBDes', href: '/admin/apbdes', icon: Wallet, show: isVillageAdmin },
                 { label: 'Pembangunan', href: '/admin/pembangunan', icon: HardHat, show: isVillageAdmin },
                 { label: 'Bantuan Sosial', href: '/admin/bantuan', icon: HandHeart, show: isVillageAdmin },
+            ],
+        },
+        {
+            heading: 'Layanan Surat',
+            items: [
+                { label: 'Permohonan & Arsip', href: '/admin/layanan-surat', icon: FileText, show: isVillageAdmin },
+                { label: 'Format Surat', href: '/admin/layanan-surat/format', icon: Files, show: isVillageAdmin },
             ],
         },
         {

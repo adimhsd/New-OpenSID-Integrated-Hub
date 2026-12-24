@@ -46,6 +46,6 @@ npx tsc --noEmit && npm run build && php artisan test
 - [x] **M3** — Katalog Terpadu Pasar UMKM, BUMDes & KDMP (Transaksi WhatsApp `wa.me` + Verifikasi & Moderasi Admin)
 - [x] **M4** — Master Kependudukan SID (Penduduk, KK, RTM, Kelompok, State Machine Mutasi & Impor/Ekspor CSV)
 - [x] **M5** — Statistik, Transparansi APBDes, Pembangunan & Bantuan Sosial
-- [ ] **M6** — Layanan Surat Digital PDF & Portal Layanan Mandiri Warga
+- [x] **M6** — Layanan Surat Digital PDF & Portal Layanan Mandiri Warga
 - [ ] **M7** — Testing & Validasi Kesetaraan OpenSID
 - [ ] **M8** — Paket Produksi cPanel & Cloudflare

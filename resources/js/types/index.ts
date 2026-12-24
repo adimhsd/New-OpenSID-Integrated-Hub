@@ -518,3 +518,96 @@ export interface AidRecipientItem {
 export function percent(part: number, whole: number): number {
     return whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0;
 }
+
+// M6 — Layanan Surat Digital & Portal Layanan Mandiri
+export interface LetterExtraField {
+    key: string;
+    label: string;
+    required?: boolean;
+}
+
+export interface LetterTypeItem {
+    id: number;
+    name: string;
+    slug: string;
+    classification_code: string;
+    template: string;
+    extra_fields: LetterExtraField[] | null;
+    requirements: string | null;
+    is_mandiri_enabled: boolean;
+    is_active: boolean;
+    letters_count?: number;
+}
+
+export type LetterStatus = 'diajukan' | 'diverifikasi' | 'selesai' | 'ditolak';
+
+export interface LetterSignerOption {
+    id: number;
+    name: string;
+    jabatan: string;
+    signing_role: 'kades' | 'sekdes_an' | 'ub';
+}
+
+export interface AdminLetterItem {
+    id: number;
+    letter_type_id: number;
+    type?: { id: number; name: string } | null;
+    resident_id: number;
+    resident?: { id: number; nik: string; nama: string } | null;
+    source: 'admin' | 'mandiri';
+    status: LetterStatus;
+    status_label: string;
+    purpose: string;
+    form_data: Record<string, string> | null;
+    attachments: string[] | null;
+    number: string | null;
+    rejection_reason: string | null;
+    verified_at: string | null;
+    issued_at: string | null;
+    created_at: string | null;
+    processor?: { id: number; name: string } | null;
+    verify_url?: string | null;
+}
+
+export interface MandiriFamilyMember {
+    nama: string;
+    shdk: string;
+    umur: number | null;
+}
+
+export interface MandiriResident {
+    nama: string;
+    nik: string;
+    no_kk: string | null;
+    ttl: string;
+    jenis_kelamin: string;
+    agama: string;
+    pekerjaan: string;
+    status_kawin: string;
+    alamat: string | null;
+    wilayah: string | null;
+    family: MandiriFamilyMember[] | null;
+}
+
+export interface MandiriLetterItem {
+    id: number;
+    letter_type_id: number;
+    type?: { id: number; name: string } | null;
+    status: LetterStatus;
+    status_label: string;
+    purpose: string;
+    number: string | null;
+    rejection_reason: string | null;
+    issued_at: string | null;
+    created_at: string | null;
+}
+
+export interface VerifiedLetterPublic {
+    type: string;
+    number: string;
+    issued_at: string | null;
+    name: string;
+    nik: string;
+    signer: string | null;
+    signer_title: string;
+}

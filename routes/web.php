@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\EconomyModerationController;
 use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\HouseholdController;
+use App\Http\Controllers\Admin\LetterController;
+use App\Http\Controllers\Admin\LetterTypeController;
 use App\Http\Controllers\Admin\MutationController;
 use App\Http\Controllers\Admin\OfficialController;
 use App\Http\Controllers\Admin\PublicDocumentController;
@@ -22,12 +24,13 @@ use App\Http\Controllers\Admin\VillageProfileController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LetterVerificationController;
+use App\Http\Controllers\MandiriController;
 use App\Http\Controllers\MerchantWorkspaceController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\TransparencyController;
 use App\Http\Controllers\UmkmRegistrationController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 // Portal Pemerintahan Desa (M2)
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -62,15 +65,19 @@ Route::get('/statistik', [TransparencyController::class, 'statistics'])->name('p
 Route::get('/apbdes', [TransparencyController::class, 'apbdes'])->name('portal.apbdes');
 Route::get('/pembangunan', [TransparencyController::class, 'development'])->name('portal.development');
 
-// Preview kanal publik M6
+// Layanan Mandiri Warga (M6): login NIK + PIN, sesi terpisah dari akun pengelola
+Route::prefix('layanan-mandiri')->name('layanan-mandiri.')->group(function () {
+    Route::get('/', [MandiriController::class, 'index'])->name('index');
+    Route::post('/masuk', [MandiriController::class, 'login'])->middleware('throttle:10,1')->name('login');
+    Route::post('/keluar', [MandiriController::class, 'logout'])->name('logout');
+    Route::post('/surat', [MandiriController::class, 'storeLetter'])->middleware('throttle:10,1')->name('letters.store');
+    Route::get('/surat/{letter}/unduh', [MandiriController::class, 'download'])->name('letters.download');
+    Route::put('/pin', [MandiriController::class, 'updatePin'])->middleware('throttle:5,1')->name('pin.update');
+});
 
-Route::get('/layanan-mandiri', fn () => Inertia::render('Public/ChannelPlaceholder', [
-    'channel' => 'Layanan Mandiri Warga',
-    'description' => 'Portal pengajuan surat keterangan online dan informasi kependudukan bagi warga Desa Babakanmulya menggunakan NIK dan PIN.',
-    'milestone' => 'Milestone 6 (M6)',
-    'manageUrl' => null,
-    'manageLabel' => null,
-]))->name('layanan-mandiri.index');
+Route::get('/verifikasi-surat/{token}', [LetterVerificationController::class, 'show'])
+    ->middleware('throttle:30,1')
+    ->name('letters.verify');
 
 // Autentikasi sesi & pendaftaran mandiri UMKM
 Route::middleware('guest')->group(function () {
@@ -216,6 +223,21 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::delete('/bantuan/{program}', [AidProgramController::class, 'destroy'])->name('aid.destroy');
             Route::post('/bantuan/{program}/penerima', [AidProgramController::class, 'storeRecipient'])->name('aid.recipients.store');
             Route::delete('/bantuan/{program}/penerima/{recipient}', [AidProgramController::class, 'destroyRecipient'])->name('aid.recipients.destroy');
+
+            // M6 Layanan Surat Digital
+            Route::get('/layanan-surat', [LetterController::class, 'index'])->name('letters.index');
+            Route::post('/layanan-surat', [LetterController::class, 'store'])->name('letters.store');
+            Route::post('/layanan-surat/pin', [LetterController::class, 'resetPin'])->name('letters.pin');
+            Route::get('/layanan-surat/format', [LetterTypeController::class, 'index'])->name('letter-types.index');
+            Route::post('/layanan-surat/format', [LetterTypeController::class, 'store'])->name('letter-types.store');
+            Route::put('/layanan-surat/format/{letterType}', [LetterTypeController::class, 'update'])->name('letter-types.update');
+            Route::delete('/layanan-surat/format/{letterType}', [LetterTypeController::class, 'destroy'])->name('letter-types.destroy');
+            Route::post('/layanan-surat/{letter}/verifikasi', [LetterController::class, 'verify'])->name('letters.verify');
+            Route::post('/layanan-surat/{letter}/terbitkan', [LetterController::class, 'issue'])->name('letters.issue');
+            Route::post('/layanan-surat/{letter}/tolak', [LetterController::class, 'reject'])->name('letters.reject');
+            Route::get('/layanan-surat/{letter}/pdf', [LetterController::class, 'pdf'])->name('letters.pdf');
+            Route::get('/layanan-surat/{letter}/lampiran/{index}', [LetterController::class, 'attachment'])->whereNumber('index')->name('letters.attachment');
+            Route::delete('/layanan-surat/{letter}', [LetterController::class, 'destroy'])->name('letters.destroy');
 
             // Khusus Super Admin
             Route::middleware('role:super_admin')->group(function () {

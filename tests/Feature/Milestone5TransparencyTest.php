@@ -54,6 +54,7 @@ class Milestone5TransparencyTest extends TestCase
 
     public function test_age_bucket_and_voter_rule_follow_opensid(): void
     {
+        \App\Models\Letter::query()->delete();
         Resident::query()->delete();
         $rt = \App\Models\Rt::query()->firstOrFail();
         $base = ['rt_id' => $rt->id, 'tempat_lahir' => 'Kuningan', 'kewarganegaraan' => 'WNI', 'status_dasar' => 'hidup'];

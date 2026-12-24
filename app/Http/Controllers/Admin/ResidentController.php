@@ -139,6 +139,10 @@ class ResidentController extends Controller
 
     public function destroy(Resident $resident, PopulationMutationService $mutation): RedirectResponse
     {
+        if ($resident->letters()->exists()) {
+            return back()->with('error', 'Penduduk tidak dapat dihapus karena memiliki arsip layanan surat. Gunakan fitur Mutasi untuk menonaktifkan status.');
+        }
+
         $familyId = $resident->family_id;
         $householdId = $resident->household_id;
 

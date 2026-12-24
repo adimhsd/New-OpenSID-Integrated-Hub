@@ -59,8 +59,8 @@ const pillars = [
         description: 'Pengelolaan kependudukan dan layanan surat keterangan masyarakat secara tertib dan terukur.',
         href: '/layanan-mandiri',
         icon: FileText,
-        status: 'Tahap M4–M6',
-        badgeVariant: 'secondary' as const,
+        status: 'Aktif',
+        badgeVariant: 'success' as const,
     },
     {
         title: 'Pasar UMKM',

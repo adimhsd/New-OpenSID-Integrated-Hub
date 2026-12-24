@@ -142,6 +142,7 @@ class DatabaseSeeder extends Seeder
             EconomyCatalogSeeder::class,
             PopulationSidSeeder::class,
             TransparencySeeder::class,
+            LetterServiceSeeder::class,
         ]);
     }
 }

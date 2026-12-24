@@ -49,6 +49,11 @@ class Resident extends Model
         return $this->hasMany(ResidentEvent::class)->orderByDesc('event_date')->orderByDesc('id');
     }
 
+    public function letters(): HasMany
+    {
+        return $this->hasMany(Letter::class);
+    }
+
     public function groups(): BelongsToMany
     {
         return $this->belongsToMany(CommunityGroup::class, 'community_group_members')
