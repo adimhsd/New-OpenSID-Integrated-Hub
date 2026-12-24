@@ -222,12 +222,14 @@ class Milestone3EconomyCatalogTest extends TestCase
             ->assertForbidden()
             ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
                 ->component('Error')
-                ->where('status', 403));
+                ->where('status', 403)
+                ->has('village.nama_desa'));
 
         $this->get('/halaman-tidak-ditemukan-uji')
             ->assertNotFound()
             ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
                 ->component('Error')
-                ->where('status', 404));
+                ->where('status', 404)
+                ->has('village.nama_desa'));
     }
 }

@@ -46,7 +46,44 @@ return tap(Application::configure(basePath: dirname(__DIR__))
                 && (! app()->environment(['local', 'testing']) || in_array($status, [403, 404], true))
             ) {
                 try {
-                    return \Inertia\Inertia::render('Error', ['status' => $status])
+                    $props = ['status' => $status];
+
+                    // Route 404 yang tidak cocok tidak melewati middleware Inertia, jadi isi shared props minimal secara aman.
+                    if (! array_key_exists('village', \Inertia\Inertia::getShared())) {
+                        $village = \App\Models\VillageProfile::current();
+                        $user = $request->hasSession() ? $request->user() : null;
+                        $props['appName'] = config('app.name', 'OpenSID Integrated Hub');
+                        $props['auth'] = [
+                            'user' => $user ? [
+                                'id' => $user->id,
+                                'name' => $user->name,
+                                'username' => $user->username,
+                                'email' => $user->email,
+                                'phone' => $user->phone,
+                                'is_active' => $user->is_active,
+                                'roles' => $user->getRoleNames()->values()->all(),
+                                'role_label' => $user->primaryRole()?->label() ?? 'Pengguna',
+                                'dashboard_url' => $user->dashboardUrl(),
+                            ] : null,
+                        ];
+                        $props['village'] = [
+                            'nama_desa' => $village->nama_desa,
+                            'sebutan_desa' => $village->sebutan_desa,
+                            'sebutan_kepala_desa' => $village->sebutan_kepala_desa,
+                            'sebutan_wilayah_dusun' => $village->sebutan_wilayah_dusun,
+                            'nama_kecamatan' => $village->nama_kecamatan,
+                            'nama_kabupaten' => $village->nama_kabupaten,
+                            'nama_provinsi' => $village->nama_provinsi,
+                            'alamat_kantor' => $village->alamat_kantor,
+                            'email_desa' => $village->email_desa,
+                            'telepon_desa' => $village->telepon_desa,
+                            'whatsapp_desa' => $village->whatsapp_desa,
+                            'logo_url' => $village->logo_url,
+                        ];
+                        $props['flash'] = ['success' => null, 'error' => null];
+                    }
+
+                    return \Inertia\Inertia::render('Error', $props)
                         ->toResponse($request)
                         ->setStatusCode($status);
                 } catch (\Throwable) {
