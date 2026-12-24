@@ -23,6 +23,9 @@ const footerLinks = [
     { href: '/galeri', label: 'Galeri Foto' },
     { href: '/informasi-publik', label: 'Informasi Publik (PPID)' },
     { href: '/pengaduan', label: 'Pengaduan Warga' },
+    { href: '/statistik', label: 'Statistik Demografi' },
+    { href: '/apbdes', label: 'Transparansi APBDes' },
+    { href: '/pembangunan', label: 'Pembangunan Desa' },
 ];
 
 const economyLinks = [

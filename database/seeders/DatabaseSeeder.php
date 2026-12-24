@@ -141,6 +141,7 @@ class DatabaseSeeder extends Seeder
             PortalCmsSeeder::class,
             EconomyCatalogSeeder::class,
             PopulationSidSeeder::class,
+            TransparencySeeder::class,
         ]);
     }
 }

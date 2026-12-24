@@ -1,11 +1,14 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     Activity,
+    BarChart3,
     Building2,
     CalendarDays,
     CheckSquare,
     ExternalLink,
     FileText,
+    HandHeart,
+    HardHat,
     Home as HomeIcon,
     IdCard,
     Images,
@@ -24,6 +27,7 @@ import {
     UserCog,
     Users,
     UsersRound,
+    Wallet,
     X,
 } from 'lucide-react';
 import * as React from 'react';
@@ -80,6 +84,15 @@ export function DashboardLayout({
                 { label: 'Rumah Tangga (RTM)', href: '/admin/kependudukan/rumah-tangga', icon: HomeIcon, show: isVillageAdmin },
                 { label: 'Kelompok Warga', href: '/admin/kependudukan/kelompok', icon: UsersRound, show: isVillageAdmin },
                 { label: 'Mutasi & Peristiwa', href: '/admin/kependudukan/mutasi', icon: Activity, show: isVillageAdmin },
+            ],
+        },
+        {
+            heading: 'Statistik & Transparansi',
+            items: [
+                { label: 'Statistik Publik', href: '/statistik', icon: BarChart3, show: isVillageAdmin },
+                { label: 'APBDes', href: '/admin/apbdes', icon: Wallet, show: isVillageAdmin },
+                { label: 'Pembangunan', href: '/admin/pembangunan', icon: HardHat, show: isVillageAdmin },
+                { label: 'Bantuan Sosial', href: '/admin/bantuan', icon: HandHeart, show: isVillageAdmin },
             ],
         },
         {

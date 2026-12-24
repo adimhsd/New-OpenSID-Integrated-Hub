@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\AgendaController;
+use App\Http\Controllers\Admin\AidProgramController;
+use App\Http\Controllers\Admin\BudgetController;
+use App\Http\Controllers\Admin\DevelopmentProjectController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\CommunityGroupController;
 use App\Http\Controllers\Admin\ComplaintController;
@@ -21,6 +24,7 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MerchantWorkspaceController;
 use App\Http\Controllers\PortalController;
+use App\Http\Controllers\TransparencyController;
 use App\Http\Controllers\UmkmRegistrationController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -53,30 +57,12 @@ Route::get('/kdmp/produk/{slug}', [CatalogController::class, 'showProduct'])->de
 
 Route::get('/pesan-wa/{slug}', [CatalogController::class, 'orderViaWhatsApp'])->name('catalog.order-wa');
 
-// Preview kanal publik M5 & M6
-Route::get('/statistik', fn () => Inertia::render('Public/ChannelPlaceholder', [
-    'channel' => 'Statistik Demografi Desa',
-    'description' => 'Grafik dan tabel statistik kependudukan real-time berdasarkan kelompok umur, pendidikan, pekerjaan, agama, dan wilayah dusun.',
-    'milestone' => 'Milestone 5 (M5)',
-    'manageUrl' => null,
-    'manageLabel' => null,
-]))->name('portal.statistics');
+// Statistik & Transparansi (M5)
+Route::get('/statistik', [TransparencyController::class, 'statistics'])->name('portal.statistics');
+Route::get('/apbdes', [TransparencyController::class, 'apbdes'])->name('portal.apbdes');
+Route::get('/pembangunan', [TransparencyController::class, 'development'])->name('portal.development');
 
-Route::get('/apbdes', fn () => Inertia::render('Public/ChannelPlaceholder', [
-    'channel' => 'Transparansi APBDes',
-    'description' => 'Laporan transparansi anggaran pendapatan, belanja, dan pembiayaan desa beserta realisasinya.',
-    'milestone' => 'Milestone 5 (M5)',
-    'manageUrl' => null,
-    'manageLabel' => null,
-]))->name('portal.apbdes');
-
-Route::get('/pembangunan', fn () => Inertia::render('Public/ChannelPlaceholder', [
-    'channel' => 'Pembangunan Desa',
-    'description' => 'Daftar kegiatan pembangunan fisik desa lengkap dengan progres, sumber anggaran, dan dokumentasi lokasi.',
-    'milestone' => 'Milestone 5 (M5)',
-    'manageUrl' => null,
-    'manageLabel' => null,
-]))->name('portal.development');
+// Preview kanal publik M6
 
 Route::get('/layanan-mandiri', fn () => Inertia::render('Public/ChannelPlaceholder', [
     'channel' => 'Layanan Mandiri Warga',
@@ -209,6 +195,27 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::post('/mutasi/peristiwa', [MutationController::class, 'storeStatusMutation'])->name('mutations.event');
                 Route::post('/mutasi/{resident}/pulihkan', [MutationController::class, 'restore'])->name('mutations.restore');
             });
+
+            // M5 Transparansi: APBDes, Pembangunan, Bantuan Sosial
+            Route::get('/apbdes', [BudgetController::class, 'index'])->name('budget.index');
+            Route::post('/apbdes', [BudgetController::class, 'store'])->name('budget.store');
+            Route::put('/apbdes/{budgetItem}', [BudgetController::class, 'update'])->name('budget.update');
+            Route::delete('/apbdes/{budgetItem}', [BudgetController::class, 'destroy'])->name('budget.destroy');
+
+            Route::get('/pembangunan', [DevelopmentProjectController::class, 'index'])->name('development.index');
+            Route::post('/pembangunan', [DevelopmentProjectController::class, 'store'])->name('development.store');
+            Route::put('/pembangunan/{project}', [DevelopmentProjectController::class, 'update'])->name('development.update');
+            Route::delete('/pembangunan/{project}', [DevelopmentProjectController::class, 'destroy'])->name('development.destroy');
+            Route::post('/pembangunan/{project}/foto', [DevelopmentProjectController::class, 'storePhoto'])->name('development.photos.store');
+            Route::delete('/pembangunan/foto/{photo}', [DevelopmentProjectController::class, 'destroyPhoto'])->name('development.photos.destroy');
+
+            Route::get('/bantuan', [AidProgramController::class, 'index'])->name('aid.index');
+            Route::post('/bantuan', [AidProgramController::class, 'store'])->name('aid.store');
+            Route::get('/bantuan/{program}', [AidProgramController::class, 'show'])->name('aid.show');
+            Route::put('/bantuan/{program}', [AidProgramController::class, 'update'])->name('aid.update');
+            Route::delete('/bantuan/{program}', [AidProgramController::class, 'destroy'])->name('aid.destroy');
+            Route::post('/bantuan/{program}/penerima', [AidProgramController::class, 'storeRecipient'])->name('aid.recipients.store');
+            Route::delete('/bantuan/{program}/penerima/{recipient}', [AidProgramController::class, 'destroyRecipient'])->name('aid.recipients.destroy');
 
             // Khusus Super Admin
             Route::middleware('role:super_admin')->group(function () {

@@ -423,3 +423,98 @@ export interface CommunityGroupItem {
     members_count?: number;
     members?: Array<{ id: number; nik: string; nama: string; pivot?: { jabatan: string; no_anggota: string | null } }>;
 }
+
+// M5 — Statistik, APBDes, Pembangunan & Bantuan Sosial
+export interface StatRow {
+    label: string;
+    male: number;
+    female: number;
+    total: number;
+}
+
+export interface StatCategory {
+    key: string;
+    title: string;
+    rows: StatRow[];
+}
+
+export type BudgetType = 'pendapatan' | 'belanja' | 'pembiayaan_masuk' | 'pembiayaan_keluar';
+
+export interface BudgetItemType {
+    id: number;
+    year: number;
+    type: BudgetType;
+    code: string | null;
+    name: string;
+    budget: number;
+    realization: number;
+}
+
+export interface BudgetPair {
+    budget: number;
+    realization: number;
+}
+
+export interface BudgetSummary {
+    totals: Record<BudgetType, BudgetPair>;
+    surplus: BudgetPair;
+    netto: BudgetPair;
+    silpa: BudgetPair;
+}
+
+export interface DevelopmentPhotoItem {
+    id: number;
+    development_project_id: number;
+    image_url: string | null;
+    progress: number;
+    caption: string | null;
+    taken_at: string | null;
+}
+
+export interface DevelopmentProjectItem {
+    id: number;
+    name: string;
+    description: string | null;
+    dusun_id: number | null;
+    dusun?: { id: number; nama: string } | null;
+    location: string | null;
+    year: number;
+    budget_source: string;
+    budget: number;
+    volume: string | null;
+    implementer: string | null;
+    start_date: string | null;
+    end_date: string | null;
+    progress: number;
+    latitude: number | null;
+    longitude: number | null;
+    is_published: boolean;
+    photos: DevelopmentPhotoItem[];
+}
+
+export type AidTargetType = 'penduduk' | 'keluarga' | 'rtm' | 'kelompok';
+
+export interface AidProgramItem {
+    id: number;
+    name: string;
+    target_type: AidTargetType;
+    target_label: string;
+    source: string;
+    description?: string | null;
+    start_date: string | null;
+    end_date: string | null;
+    is_active?: boolean;
+    recipients_count?: number;
+}
+
+export interface AidRecipientItem {
+    id: number;
+    identifier: string;
+    name: string;
+    card_number: string | null;
+    notes: string | null;
+}
+
+export function percent(part: number, whole: number): number {
+    return whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0;
+}

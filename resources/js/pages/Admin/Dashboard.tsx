@@ -42,8 +42,8 @@ const roadmap = [
     { code: 'M2', label: 'Portal Pemerintahan Desa & CMS Publik', status: 'done' },
     { code: 'M3', label: 'Katalog Pasar UMKM, BUMDes & KDMP (WA)', status: 'done' },
     { code: 'M4', label: 'Master Kependudukan & State Machine Mutasi', status: 'done' },
-    { code: 'M5', label: 'Statistik, Transparansi APBDes, Pembangunan & Bantuan', status: 'next' },
-    { code: 'M6', label: 'Layanan Surat PDF & Portal Layanan Mandiri', status: 'pending' },
+    { code: 'M5', label: 'Statistik, Transparansi APBDes, Pembangunan & Bantuan', status: 'done' },
+    { code: 'M6', label: 'Layanan Surat PDF & Portal Layanan Mandiri', status: 'next' },
     { code: 'M7', label: 'Testing & Validasi Kesetaraan OpenSID', status: 'pending' },
     { code: 'M8', label: 'Paket Produksi cPanel & Cloudflare', status: 'pending' },
 ];
