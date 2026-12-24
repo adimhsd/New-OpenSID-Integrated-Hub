@@ -29,9 +29,15 @@ class PortalController extends Controller
     {
         $village = VillageProfile::current();
         $siteName = $village->sebutan_desa.' '.$village->nama_desa;
+        $headOfficial = VillageOfficial::query()
+            ->active()
+            ->where('signing_role', 'kades')
+            ->orderBy('urut')
+            ->first(['id', 'name', 'jabatan', 'nip', 'photo_path']);
 
         return Inertia::render('Public/Profile', [
             'profile' => $village,
+            'headOfficial' => $headOfficial,
             'stats' => [
                 'dusun' => Dusun::query()->count(),
                 'rw' => Rw::query()->count(),

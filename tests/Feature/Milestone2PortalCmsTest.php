@@ -32,6 +32,21 @@ class Milestone2PortalCmsTest extends TestCase
         }
     }
 
+    public function test_profile_page_shares_active_head_official_photo(): void
+    {
+        $head = \App\Models\VillageOfficial::query()
+            ->where('signing_role', 'kades')
+            ->firstOrFail();
+        $head->update(['photo_path' => 'perangkat/kades-test.webp']);
+
+        $this->get('/profil')
+            ->assertOk()
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+                ->component('Public/Profile')
+                ->where('headOfficial.id', $head->id)
+                ->where('headOfficial.photo_url', Storage::disk('public_uploads')->url('perangkat/kades-test.webp')));
+    }
+
     public function test_article_detail_renders_opengraph_and_increments_views_while_draft_is_404(): void
     {
         $published = Article::query()->published()->firstOrFail();

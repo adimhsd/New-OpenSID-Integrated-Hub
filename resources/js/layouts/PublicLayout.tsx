@@ -232,7 +232,19 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
                     </div>
                 </div>
                 <div className="border-t border-slate-800 px-4 py-4 text-center text-xs text-slate-400">
-                    &copy; {new Date().getFullYear()} Pemerintah {villageFull}. Hak cipta dilindungi.
+                    <p>&copy; {new Date().getFullYear()} Pemerintah {villageFull}. Hak cipta dilindungi.</p>
+                    <p className="mt-1">
+                        Developed by:{' '}
+                        <a
+                            href="https://adi-muhamad.my.id"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-medium text-slate-300 hover:text-white hover:underline"
+                        >
+                            adi-muhamad.my.id
+                        </a>{' '}
+                        | Untuk Indonesia Lebih Baik
+                    </p>
                 </div>
             </footer>
         </div>

@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { Mail, MapPin, Phone, Globe } from 'lucide-react';
+import { Mail, MapPin, Phone, Globe, UserRound } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PublicLayout } from '@/layouts/PublicLayout';
@@ -7,10 +7,12 @@ import type { VillageProfile } from '@/types';
 
 export default function Profile({
     profile,
+    headOfficial,
     stats,
     dusuns,
 }: {
     profile: VillageProfile;
+    headOfficial?: { id: number; name: string; jabatan: string; nip: string | null; photo_url: string | null } | null;
     stats: { dusun: number; rw: number; rt: number };
     dusuns: Array<{ id: number; nama: string; kepala_dusun_nama: string | null; rws_count: number; rts_count: number }>;
 }) {
@@ -92,10 +94,28 @@ export default function Profile({
                 <div className="space-y-6">
                     <Card>
                         <CardHeader><CardTitle>Identitas &amp; Pimpinan</CardTitle></CardHeader>
-                        <CardContent className="space-y-3 text-sm">
-                            <div>
-                                <p className="text-xs text-muted-foreground">{profile.sebutan_kepala_desa}</p>
-                                <p className="font-medium text-foreground">{profile.nama_kepala_desa || '-'}</p>
+                        <CardContent className="space-y-4 text-sm">
+                            <div className="flex flex-col items-center rounded-xl border border-border bg-muted/40 p-4 text-center">
+                                {headOfficial?.photo_url ? (
+                                    <img
+                                        src={headOfficial.photo_url}
+                                        alt={`Foto ${profile.sebutan_kepala_desa} ${profile.nama_kepala_desa || headOfficial.name}`}
+                                        className="aspect-[4/5] w-36 rounded-xl border border-border bg-white object-cover object-top shadow-xs"
+                                    />
+                                ) : (
+                                    <div className="flex aspect-[4/5] w-36 items-center justify-center rounded-xl border border-border bg-accent text-primary">
+                                        <UserRound className="h-12 w-12 opacity-60" aria-hidden="true" />
+                                    </div>
+                                )}
+                                <p className="mt-3 text-xs font-medium text-muted-foreground">{profile.sebutan_kepala_desa}</p>
+                                <p className="mt-0.5 font-heading text-base font-bold text-foreground">
+                                    {profile.nama_kepala_desa || headOfficial?.name || '-'}
+                                </p>
+                                {(profile.nip_kepala_desa || headOfficial?.nip) && (
+                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                        NIP. {profile.nip_kepala_desa || headOfficial?.nip}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <p className="text-xs text-muted-foreground">Kode Desa (Kemendagri)</p>
