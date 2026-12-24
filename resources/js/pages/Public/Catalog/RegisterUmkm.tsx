@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage} from '@inertiajs/react';
 import { ArrowLeft, UserPlus } from 'lucide-react';
 import type { FormEvent } from 'react';
 import * as React from 'react';
@@ -9,12 +9,14 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { PublicLayout } from '@/layouts/PublicLayout';
+import type { SharedProps } from '@/types';
 
 export default function RegisterUmkm({
     dusuns,
 }: {
     dusuns: Array<{ id: number; nama: string }>;
 }) {
+    const { village } = usePage<SharedProps>().props;
     const errorSummaryRef = React.useRef<HTMLDivElement>(null);
 
     const form = useForm({
@@ -41,7 +43,7 @@ export default function RegisterUmkm({
 
     return (
         <PublicLayout>
-            <Head title="Daftar Usaha UMKM — Desa Babakanmulya" />
+            <Head title={`Daftar Usaha UMKM — ${village.sebutan_desa} ${village.nama_desa}`} />
             <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
                 <Button asChild variant="ghost" size="sm" className="mb-4">
                     <Link href="/pasar-umkm">

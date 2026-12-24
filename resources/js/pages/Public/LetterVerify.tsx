@@ -1,14 +1,15 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage} from '@inertiajs/react';
 import { ArrowLeft, CheckCircle2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { formatDateId, type VerifiedLetterPublic } from '@/types';
+import { formatDateId, type VerifiedLetterPublic, type SharedProps} from '@/types';
 
 export default function LetterVerify({ letter }: { letter: VerifiedLetterPublic | null }) {
+    const { village } = usePage<SharedProps>().props;
     return (
         <PublicLayout>
-            <Head title="Verifikasi Surat — Desa Babakanmulya" />
+            <Head title={`Verifikasi Surat — ${village.sebutan_desa} ${village.nama_desa}`} />
 
             <div className="mx-auto max-w-2xl space-y-6 px-4 py-14 sm:px-6">
                 {letter ? (

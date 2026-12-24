@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage} from '@inertiajs/react';
 import { HandHeart, UserRound, Users } from 'lucide-react';
 import * as React from 'react';
 import { BarList } from '@/components/charts/BarList';
@@ -7,9 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { cn } from '@/lib/utils';
-import { formatDateId, percent, type AidProgramItem, type StatCategory } from '@/types';
+import { formatDateId, percent, type AidProgramItem, type StatCategory, type SharedProps} from '@/types';
 
 export default function Statistics({ categories, aidPrograms }: { categories: StatCategory[]; aidPrograms: AidProgramItem[] }) {
+    const { village } = usePage<SharedProps>().props;
     const [active, setActive] = React.useState(categories[0]?.key ?? 'umur');
     const category = categories.find((c) => c.key === active) ?? categories[0];
     const gender = categories.find((c) => c.key === 'jenis_kelamin');
@@ -24,7 +25,7 @@ export default function Statistics({ categories, aidPrograms }: { categories: St
 
     return (
         <PublicLayout>
-            <Head title="Statistik Demografi — Desa Babakanmulya" />
+            <Head title={`Statistik Demografi — ${village.sebutan_desa} ${village.nama_desa}`} />
             <div className="border-b border-border bg-card">
                 <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
                     <Badge variant="default" className="mb-3">Data Real-time</Badge>

@@ -5,7 +5,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 
-return Application::configure(basePath: dirname(__DIR__))
+return tap(Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
@@ -29,4 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
-    })->create();
+    })->create(), function (Application $app): void {
+        $customPublic = $_ENV['PUBLIC_HTML_PATH'] ?? $_SERVER['PUBLIC_HTML_PATH'] ?? getenv('PUBLIC_HTML_PATH');
+        if (is_string($customPublic) && $customPublic !== '' && is_dir($customPublic)) {
+            $app->usePublicPath($customPublic);
+        }
+    });

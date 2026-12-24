@@ -4,7 +4,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 
 createInertiaApp({
-    title: (title) => (title ? `${title}` : 'Desa Babakanmulya'),
+    title: (title) => (title ? `${title}` : document.title || 'Portal Resmi Desa'),
     resolve: (name) =>
         resolvePageComponent(
             `./pages/${name}.tsx`,

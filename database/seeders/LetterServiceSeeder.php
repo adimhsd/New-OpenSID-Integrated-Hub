@@ -14,7 +14,12 @@ use Illuminate\Support\Str;
 
 class LetterServiceSeeder extends Seeder
 {
-    public function run(): void
+    /**
+     * Definisi 4 format surat dasar yang dipakai bersama seeder demo dan produksi.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function defaultTypes(): array
     {
         $identity = <<<'HTML'
 <p>Yang bertanda tangan di bawah ini [sebutan_kepala_desa] [nama_desa], Kecamatan [nama_kecamatan], Kabupaten [nama_kabupaten], dengan ini menerangkan bahwa:</p>
@@ -33,7 +38,7 @@ class LetterServiceSeeder extends Seeder
 HTML;
         $closing = '<p>Demikian surat keterangan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>';
 
-        $types = [
+        return [
             [
                 'name' => 'Surat Keterangan Domisili',
                 'classification_code' => '470',
@@ -67,8 +72,11 @@ HTML;
                 'requirements' => "Fotokopi KTP\nFotokopi Kartu Keluarga\nPas foto 4x6",
             ],
         ];
+    }
 
-        foreach ($types as $t) {
+    public function run(): void
+    {
+        foreach (self::defaultTypes() as $t) {
             LetterType::query()->updateOrCreate(['slug' => Str::slug($t['name'])], $t + ['is_mandiri_enabled' => true, 'is_active' => true]);
         }
 

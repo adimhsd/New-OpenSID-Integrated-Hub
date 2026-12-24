@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Letter;
+use App\Models\VillageProfile;
 use App\Services\LetterService;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -13,6 +14,8 @@ class LetterVerificationController extends Controller
     {
         $letter = Letter::query()->with(['type:id,name', 'resident:id,nik,nama'])
             ->where('verification_token', $token)->where('status', 'selesai')->first();
+
+        $village = VillageProfile::current();
 
         // Data pribadi disamarkan: cukup untuk mencocokkan dengan dokumen fisik
         return Inertia::render('Public/LetterVerify', [
@@ -25,6 +28,6 @@ class LetterVerificationController extends Controller
                 'signer' => $letter->signer_snapshot['name'] ?? null,
                 'signer_title' => implode(' ', $letter->signer_snapshot['lines'] ?? []),
             ] : null,
-        ])->withViewData(['seo' => ['title' => 'Verifikasi Surat — Desa Babakanmulya']]);
+        ])->withViewData(['seo' => ['title' => "Verifikasi Surat — {$village->sebutan_desa} {$village->nama_desa}"]]);
     }
 }

@@ -45,7 +45,7 @@ const roadmap = [
     { code: 'M5', label: 'Statistik, Transparansi APBDes, Pembangunan & Bantuan', status: 'done' },
     { code: 'M6', label: 'Layanan Surat PDF & Portal Layanan Mandiri', status: 'done' },
     { code: 'M7', label: 'Testing & Validasi Kesetaraan OpenSID', status: 'done' },
-    { code: 'M8', label: 'Paket Produksi cPanel & Cloudflare', status: 'next' },
+    { code: 'M8', label: 'Paket Produksi cPanel & Cloudflare', status: 'done' },
 ];
 
 export default function Dashboard({ stats, roleCounts, checklist }: DashboardProps) {

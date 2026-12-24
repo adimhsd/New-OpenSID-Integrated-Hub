@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage} from '@inertiajs/react';
 import { Building2, CalendarDays, HardHat, Images, MapPin, Wallet } from 'lucide-react';
 import * as React from 'react';
 import { ProgressBar } from '@/components/charts/BarList';
@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { cn } from '@/lib/utils';
-import { formatDateId, formatRupiah, type DevelopmentProjectItem } from '@/types';
+import { formatDateId, formatRupiah, type DevelopmentProjectItem, type SharedProps} from '@/types';
 
 export default function Development({
     years,
@@ -22,6 +22,7 @@ export default function Development({
     projects: DevelopmentProjectItem[];
     center: [number, number];
 }) {
+    const { village } = usePage<SharedProps>().props;
     const [gallery, setGallery] = React.useState<DevelopmentProjectItem | null>(null);
     const markers = React.useMemo(
         () =>
@@ -33,7 +34,7 @@ export default function Development({
 
     return (
         <PublicLayout>
-            <Head title="Pembangunan Desa — Desa Babakanmulya" />
+            <Head title={`Pembangunan Desa — ${village.sebutan_desa} ${village.nama_desa}`} />
             <div className="border-b border-border bg-card">
                 <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
                     <Badge variant="default" className="mb-3">Transparansi Pembangunan</Badge>

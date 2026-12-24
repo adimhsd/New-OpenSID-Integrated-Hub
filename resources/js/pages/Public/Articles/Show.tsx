@@ -1,10 +1,10 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage} from '@inertiajs/react';
 import { ArrowLeft, Calendar, Eye, Share2, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { formatDateId, type ArticleItem } from '@/types';
+import { formatDateId, type ArticleItem, type SharedProps} from '@/types';
 
 export default function ArticleShow({
     article,
@@ -13,12 +13,13 @@ export default function ArticleShow({
     article: ArticleItem;
     related: ArticleItem[];
 }) {
+    const { village } = usePage<SharedProps>().props;
     const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
     const waShareUrl = `https://wa.me/?text=${encodeURIComponent(`${article.title}\n${shareUrl}`)}`;
 
     return (
         <PublicLayout>
-            <Head title={`${article.title} — Desa Babakanmulya`} />
+            <Head title={`${article.title} — ${village.sebutan_desa} ${village.nama_desa}`} />
 
             <article className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
                 <Button asChild variant="ghost" size="sm" className="mb-6">

@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage} from '@inertiajs/react';
 import { Download, FileText, Search } from 'lucide-react';
 import type { FormEvent } from 'react';
 import * as React from 'react';
@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { formatBytes, type Paginated, type PublicDocumentItem, type RoleOption } from '@/types';
+import { formatBytes, type Paginated, type PublicDocumentItem, type RoleOption, type SharedProps} from '@/types';
 
 export default function Documents({
     documents,
@@ -24,6 +24,7 @@ export default function Documents({
     years: number[];
     filters: { q: string; kategori: string; jenis: string; tahun: string };
 }) {
+    const { village } = usePage<SharedProps>().props;
     const [q, setQ] = React.useState(filters.q);
 
     const applyFilter = (next: Partial<typeof filters>) => {
@@ -47,7 +48,7 @@ export default function Documents({
 
     return (
         <PublicLayout>
-            <Head title="Informasi Publik & PPID — Desa Babakanmulya" />
+            <Head title={`Informasi Publik & PPID — ${village.sebutan_desa} ${village.nama_desa}`} />
             <div className="border-b border-border bg-card">
                 <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
                     <Badge variant="default" className="mb-3">PPID Desa</Badge>
@@ -55,7 +56,7 @@ export default function Documents({
                         Keterbukaan Informasi Publik
                     </h1>
                     <p className="mt-2 max-w-prose text-muted-foreground">
-                        Akses dokumen Peraturan Desa, laporan berkala, serta informasi publik resmi Desa Babakanmulya.
+                        Akses dokumen Peraturan Desa, laporan berkala, serta informasi publik resmi {village.sebutan_desa} {village.nama_desa}.
                     </p>
 
                     <div className="mt-6 flex flex-wrap gap-2">

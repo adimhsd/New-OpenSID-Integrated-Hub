@@ -1,11 +1,11 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage} from '@inertiajs/react';
 import { ProgressBar } from '@/components/charts/BarList';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { cn } from '@/lib/utils';
-import { formatRupiah, percent, type BudgetItemType, type BudgetPair, type BudgetSummary, type BudgetType } from '@/types';
+import { formatRupiah, percent, type BudgetItemType, type BudgetPair, type BudgetSummary, type BudgetType, type SharedProps} from '@/types';
 
 function SummaryCard({ title, pair, signed = false }: { title: string; pair: BudgetPair; signed?: boolean }) {
     return (
@@ -38,9 +38,10 @@ export default function Apbdes({
     summary: BudgetSummary;
     types: Record<BudgetType, string>;
 }) {
+    const { village } = usePage<SharedProps>().props;
     return (
         <PublicLayout>
-            <Head title={`Transparansi APBDes ${year} — Desa Babakanmulya`} />
+            <Head title={`Transparansi APBDes ${year} — ${village.sebutan_desa} ${village.nama_desa}`} />
             <div className="border-b border-border bg-card">
                 <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
                     <Badge variant="default" className="mb-3">Keterbukaan Informasi</Badge>

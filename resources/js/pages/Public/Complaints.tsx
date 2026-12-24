@@ -37,7 +37,7 @@ export default function Complaints({
     trackedComplaint: PublicComplaintItem | null;
     publicComplaints: Paginated<PublicComplaintItem>;
 }) {
-    const { flash } = usePage<SharedProps>().props;
+    const { flash, village } = usePage<SharedProps>().props;
     const [ticketInput, setTicketInput] = React.useState(ticketQuery);
     const errorSummaryRef = React.useRef<HTMLDivElement>(null);
 
@@ -79,7 +79,7 @@ export default function Complaints({
 
     return (
         <PublicLayout>
-            <Head title="Pengaduan & Aspirasi Warga — Desa Babakanmulya" />
+            <Head title={`Pengaduan & Aspirasi Warga — ${village.sebutan_desa} ${village.nama_desa}`} />
             <div className="border-b border-border bg-card">
                 <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
                     <Badge variant="default" className="mb-3">Layanan Aspirasi</Badge>

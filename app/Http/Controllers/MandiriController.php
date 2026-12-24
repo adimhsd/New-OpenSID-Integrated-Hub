@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Letter;
 use App\Models\LetterType;
 use App\Models\Resident;
+use App\Models\VillageProfile;
 use App\Services\LetterService;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
@@ -25,7 +26,11 @@ class MandiriController extends Controller
     {
         $resident = $this->currentResident($request, false);
         if (! $resident) {
-            return Inertia::render('Mandiri/Login')->withViewData(['seo' => ['title' => 'Layanan Mandiri Warga — Desa Babakanmulya']]);
+            $village = VillageProfile::current();
+
+            return Inertia::render('Mandiri/Login')->withViewData([
+                'seo' => ['title' => "Layanan Mandiri Warga — {$village->sebutan_desa} {$village->nama_desa}"],
+            ]);
         }
 
         $resident->load(['rt.rw.dusun', 'family.livingMembers:id,family_id,nama,shdk,jenis_kelamin,tanggal_lahir']);

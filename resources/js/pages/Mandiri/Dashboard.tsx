@@ -37,7 +37,7 @@ export default function MandiriDashboard({
     letters: MandiriLetterItem[];
     letterTypes: Array<Pick<LetterTypeItem, 'id' | 'name' | 'extra_fields' | 'requirements'>>;
 }) {
-    const { flash } = usePage<SharedProps>().props;
+    const { flash, village } = usePage<SharedProps>().props;
     const [pinOpen, setPinOpen] = React.useState(false);
 
     const form = useForm({
@@ -81,7 +81,7 @@ export default function MandiriDashboard({
 
     return (
         <PublicLayout>
-            <Head title="Dashboard Layanan Mandiri — Desa Babakanmulya" />
+            <Head title={`Dashboard Layanan Mandiri — ${village.sebutan_desa} ${village.nama_desa}`} />
 
             <div className="border-b border-border bg-card">
                 <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-8 sm:px-6 lg:px-8">

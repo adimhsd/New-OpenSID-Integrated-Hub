@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage} from '@inertiajs/react';
 import { Eye, Newspaper, Search } from 'lucide-react';
 import type { FormEvent } from 'react';
 import * as React from 'react';
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { formatDateId, type ArticleCategoryItem, type ArticleItem, type Paginated } from '@/types';
+import { formatDateId, type ArticleCategoryItem, type ArticleItem, type Paginated, type SharedProps} from '@/types';
 
 export default function ArticlesIndex({
     articles,
@@ -18,6 +18,7 @@ export default function ArticlesIndex({
     categories: ArticleCategoryItem[];
     filters: { q: string; kategori: string };
 }) {
+    const { village } = usePage<SharedProps>().props;
     const [q, setQ] = React.useState(filters.q);
 
     const applyFilter = (nextQ: string, nextCat: string) => {
@@ -35,7 +36,7 @@ export default function ArticlesIndex({
 
     return (
         <PublicLayout>
-            <Head title="Berita & Pengumuman — Desa Babakanmulya" />
+            <Head title={`Berita & Pengumuman — ${village.sebutan_desa} ${village.nama_desa}`} />
             <div className="border-b border-border bg-card">
                 <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
                     <h1 className="font-heading text-3xl font-bold text-foreground sm:text-4xl">Berita &amp; Pengumuman</h1>

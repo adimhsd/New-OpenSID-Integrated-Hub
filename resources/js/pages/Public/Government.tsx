@@ -1,9 +1,9 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage} from '@inertiajs/react';
 import { UsersRound } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import type { OfficialItem } from '@/types';
+import type { OfficialItem, SharedProps} from '@/types';
 
 function OfficialGrid({ items }: { items: OfficialItem[] }) {
     if (items.length === 0) {
@@ -50,9 +50,10 @@ export default function Government({
     bpd: OfficialItem[];
     lpm: OfficialItem[];
 }) {
+    const { village } = usePage<SharedProps>().props;
     return (
         <PublicLayout>
-            <Head title="Pemerintahan & SOTK — Desa Babakanmulya" />
+            <Head title={`Pemerintahan & SOTK — ${village.sebutan_desa} ${village.nama_desa}`} />
             <div className="border-b border-border bg-card">
                 <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
                     <Badge variant="default" className="mb-3">SOTK</Badge>

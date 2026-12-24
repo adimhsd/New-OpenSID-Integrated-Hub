@@ -1,9 +1,9 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage} from '@inertiajs/react';
 import { CalendarDays, MapPin, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { formatDateId, type AgendaItem } from '@/types';
+import { formatDateId, type AgendaItem, type SharedProps} from '@/types';
 
 function AgendaList({ items, upcoming }: { items: AgendaItem[]; upcoming: boolean }) {
     if (items.length === 0) {
@@ -62,9 +62,10 @@ export default function Agendas({
     upcoming: AgendaItem[];
     past: AgendaItem[];
 }) {
+    const { village } = usePage<SharedProps>().props;
     return (
         <PublicLayout>
-            <Head title="Agenda Kegiatan — Desa Babakanmulya" />
+            <Head title={`Agenda Kegiatan — ${village.sebutan_desa} ${village.nama_desa}`} />
             <div className="border-b border-border bg-card">
                 <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
                     <Badge variant="default" className="mb-3">Jadwal Resmi</Badge>

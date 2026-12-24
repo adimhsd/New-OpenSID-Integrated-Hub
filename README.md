@@ -1,25 +1,25 @@
-# New OpenSID Integrated Hub (`desa-babakanmulya.id`)
+# New OpenSID Integrated Hub
 
-Platform terintegrasi **Portal Pemerintahan Desa**, **Sistem Informasi Desa (SID)**, dan **3 Kanal Ekonomi Desa** dengan alur pemesanan sederhana via WhatsApp (`wa.me`). Dirancang agar ringan dan dapat dijalankan langsung di *shared hosting* **cPanel (MultiPHP >= 8.3)** di balik **Cloudflare**.
+Platform open-source terintegrasi (**MIT License**) untuk **Portal Pemerintahan Desa**, **Sistem Informasi Desa (SID)**, dan **3 Kanal Ekonomi Desa** dengan alur pemesanan sederhana via WhatsApp (`wa.me`). Dirancang multi-desa dan siap berjalan di *shared hosting* **cPanel (MultiPHP >= 8.3)** di balik **Cloudflare** tanpa daemon Node.js di server produksi.
 
 ## 5 Pilar Sistem
 
-1. **Portal Pemerintahan Desa** (`/`) — informasi resmi, profil, SOTK, berita, transparansi, dan pengaduan warga.
-2. **Sistem Informasi Desa (SID)** (`/admin`, `/layanan-mandiri`) — kependudukan, mutasi, statistik, bantuan sosial, dan layanan surat PDF.
-3. **Pasar UMKM** (`/pasar-umkm`, `/pasar-umkm/kelola`) — katalog produk unggulan warga dengan pemesanan via WhatsApp pemilik usaha.
-4. **BUMDes** (`/bumdes`, `/bumdes/kelola`) — etalase produk unggulan unit usaha BUMDes.
+1. **Portal Pemerintahan Desa** (`/`) — profil, SOTK, berita, agenda, galeri, PPID, transparansi statistik/APBDes/pembangunan, pengaduan warga, dan verifikasi QR surat.
+2. **Sistem Informasi Desa (SID)** (`/admin`, `/layanan-mandiri`) — kependudukan, KK/RTM/kelompok, state machine mutasi & laporan bulanan setara OpenSID, bantuan sosial, serta layanan surat PDF + QR.
+3. **Pasar UMKM** (`/pasar-umkm`, `/pasar-umkm/kelola`) — katalog produk unggulan warga dengan moderasi Admin Desa dan pemesanan via WhatsApp pemilik usaha.
+4. **BUMDes** (`/bumdes`, `/bumdes/kelola`) — etalase produk unggulan unit usaha resmi BUMDes.
 5. **KDMP — Koperasi Desa Merah Putih** (`/kdmp`, `/kdmp/kelola`) — katalog resmi produk Koperasi Desa Merah Putih.
 
 ## Tech Stack
 
 - **Backend**: Laravel 13 (`PHP >= 8.3`), Eloquent ORM, Spatie Permission v8, Session Auth
-- **Frontend**: Inertia.js 3, React 19.3, TypeScript, Tailwind CSS 4, `shadcn/ui` (Radix UI), Lucide Icons
-- **Build & Runtime cPanel**: Vite 8 (output statis ke `public/build/` — tanpa daemon Node.js di server produksi)
+- **Frontend**: Inertia.js 3, React 19.3, TypeScript, Tailwind CSS 4, `shadcn/ui` (Radix UI), Lucide Icons, Leaflet
+- **PDF & QR**: `barryvdh/laravel-dompdf` & `chillerlan/php-qrcode` (murni PHP, aman untuk cPanel)
 - **Database**: MySQL 8 / MariaDB 10.11+
-- **Media**: Disk `public_uploads` (`public/uploads/`) agar aman pada cPanel tanpa ketergantungan `symlink()`
-- **SEO & Preview WhatsApp**: Meta tag OpenGraph dirender langsung dari server PHP di `resources/views/app.blade.php`
+- **Media**: Disk `public_uploads` (`public/uploads/`) tanpa ketergantungan `symlink()`
+- **SEO & Preview WhatsApp**: Meta tag OpenGraph dirender dari server PHP di `resources/views/app.blade.php`
 
-## Setup Pengembangan Lokal
+## Setup Pengembangan Lokal (dengan Data Demo)
 
 ```bash
 composer install
@@ -32,7 +32,16 @@ npm run build
 php artisan serve --port=8085
 ```
 
-Untuk verifikasi:
+## Setup Produksi / Instalasi Desa Baru
+
+Untuk deployment nyata (tanpa data demo penduduk/produk), gunakan `ProductionBootstrapSeeder` dan ikuti panduan lengkap di [docs/DEPLOYMENT_CPANEL_CLOUDFLARE.md](docs/DEPLOYMENT_CPANEL_CLOUDFLARE.md).
+
+```bash
+bash scripts/package-cpanel.sh          # Menghasilkan dist/cpanel-release.zip
+php artisan desa:check-production       # Validasi kesiapan PHP/ekstensi/folder/DB
+```
+
+## Verifikasi
 
 ```bash
 npx tsc --noEmit && npm run build && php artisan test
@@ -47,5 +56,11 @@ npx tsc --noEmit && npm run build && php artisan test
 - [x] **M4** — Master Kependudukan SID (Penduduk, KK, RTM, Kelompok, State Machine Mutasi & Impor/Ekspor CSV)
 - [x] **M5** — Statistik, Transparansi APBDes, Pembangunan & Bantuan Sosial
 - [x] **M6** — Layanan Surat Digital PDF & Portal Layanan Mandiri Warga
-- [x] **M7** — Testing & Validasi Kesetaraan OpenSID
-- [ ] **M8** — Paket Produksi cPanel & Cloudflare
+- [x] **M7** — Testing & Validasi Kesetaraan OpenSID + Audit UI/UX
+- [x] **M8** — Paket Produksi cPanel & Cloudflare + Kesiapan Open-Source (MIT)
+
+## Kontribusi, Keamanan & Lisensi
+
+- Panduan kontribusi: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Kebijakan keamanan: [SECURITY.md](SECURITY.md)
+- Lisensi: [MIT License](LICENSE)

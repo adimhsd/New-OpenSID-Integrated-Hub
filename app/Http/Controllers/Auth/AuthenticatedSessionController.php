@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\VillageProfile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,8 +20,10 @@ class AuthenticatedSessionController extends Controller
 {
     public function create(): Response
     {
+        $village = VillageProfile::current();
+
         return Inertia::render('Auth/Login')->withViewData([
-            'seo' => ['title' => 'Masuk Sistem — Desa Babakanmulya'],
+            'seo' => ['title' => "Masuk Sistem — {$village->sebutan_desa} {$village->nama_desa}"],
         ]);
     }
 

@@ -1,0 +1,104 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\UserRole;
+use App\Models\ArticleCategory;
+use App\Models\BusinessUnit;
+use App\Models\LetterType;
+use App\Models\ProductCategory;
+use App\Models\Resident;
+use App\Models\User;
+use App\Models\VillageProfile;
+use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\ProductionBootstrapSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class Milestone8ProductionReadinessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_production_bootstrap_seeder_is_idempotent_and_creates_zero_fake_residents(): void
+    {
+        $this->seed(ProductionBootstrapSeeder::class);
+        $this->seed(ProductionBootstrapSeeder::class);
+
+        $this->assertSame(count(UserRole::cases()), Role::query()->count());
+        $this->assertSame(1, VillageProfile::query()->count());
+        $this->assertSame(4, LetterType::query()->count());
+        $this->assertGreaterThanOrEqual(4, ArticleCategory::query()->count());
+        $this->assertGreaterThanOrEqual(5, ProductCategory::query()->count());
+        $this->assertSame(1, BusinessUnit::query()->where('type', 'bumdes')->count());
+        $this->assertSame(1, BusinessUnit::query()->where('type', 'kdmp')->count());
+        $this->assertSame(1, User::role(UserRole::SUPER_ADMIN->value)->count());
+        $this->assertSame(0, Resident::query()->count());
+    }
+
+    public function test_multi_village_dynamic_titles_and_zero_hardcoded_babakanmulya_in_ui_or_controllers(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $profile = VillageProfile::query()->firstOrFail();
+        $profile->update(['nama_desa' => 'Sukamaju']);
+        VillageProfile::clearCache();
+
+        foreach ([
+            '/',
+            '/profil',
+            '/berita',
+            '/statistik',
+            '/apbdes',
+            '/pembangunan',
+            '/informasi-publik',
+            '/pengaduan',
+            '/layanan-mandiri',
+            '/login',
+            '/verifikasi-surat/invalid',
+        ] as $url) {
+            $this->get($url)->assertOk()->assertSee('Sukamaju', false);
+        }
+
+        // Pastikan tidak ada lagi nama desa hardcoded pada controller maupun halaman React
+        $hits = [];
+        foreach ([base_path('app/Http'), base_path('resources/js')] as $dir) {
+            $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir));
+            foreach ($it as $file) {
+                if (! $file->isFile()) {
+                    continue;
+                }
+                if (! in_array($file->getExtension(), ['php', 'tsx', 'ts'], true)) {
+                    continue;
+                }
+                $content = file_get_contents($file->getPathname());
+                if ($content !== false && str_contains($content, 'Babakanmulya')) {
+                    $hits[] = str_replace(base_path().'/', '', $file->getPathname());
+                }
+            }
+        }
+
+        $this->assertSame([], $hits, 'Masih ada nama desa hardcoded: '.implode(', ', $hits));
+    }
+
+    public function test_production_check_command_and_open_source_cpanel_artifacts_exist(): void
+    {
+        $this->artisan('desa:check-production')->assertSuccessful();
+
+        foreach ([
+            'LICENSE',
+            'SECURITY.md',
+            'CONTRIBUTING.md',
+            '.env.production.example',
+            'public/.htaccess',
+            'public/uploads/.htaccess',
+            'deploy/cpanel/public_html.index.php',
+            'deploy/cpanel/backup-desa.sh',
+            'scripts/package-cpanel.sh',
+            'docs/DEPLOYMENT_CPANEL_CLOUDFLARE.md',
+        ] as $path) {
+            $this->assertFileExists(base_path($path), "Berkas wajib tidak ditemukan: {$path}");
+        }
+    }
+}

@@ -1,10 +1,10 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage} from '@inertiajs/react';
 import { Calendar } from 'lucide-react';
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { formatDateId, type GalleryItemType, type Paginated } from '@/types';
+import { formatDateId, type GalleryItemType, type Paginated, type SharedProps} from '@/types';
 
 export default function Gallery({
     items,
@@ -15,6 +15,7 @@ export default function Gallery({
     albums: string[];
     activeAlbum: string;
 }) {
+    const { village } = usePage<SharedProps>().props;
     const [selected, setSelected] = React.useState<GalleryItemType | null>(null);
 
     const selectAlbum = (album: string) => {
@@ -23,7 +24,7 @@ export default function Gallery({
 
     return (
         <PublicLayout>
-            <Head title="Galeri Foto — Desa Babakanmulya" />
+            <Head title={`Galeri Foto — ${village.sebutan_desa} ${village.nama_desa}`} />
             <div className="border-b border-border bg-card">
                 <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
                     <h1 className="font-heading text-3xl font-bold text-foreground sm:text-4xl">Galeri Dokumentasi</h1>
