@@ -12,6 +12,7 @@ import {
     Store,
     UsersRound,
 } from 'lucide-react';
+import { ProductCard } from '@/components/catalog/ProductCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +22,7 @@ import {
     type AgendaItem,
     type ArticleItem,
     type GalleryItemType,
+    type ProductItem,
     type VillageProfile,
 } from '@/types';
 
@@ -38,6 +40,7 @@ interface HomeProps {
     upcomingAgendas: AgendaItem[];
     officials: Array<{ id: number; name: string; jabatan: string; photo_url: string | null }>;
     latestGallery: GalleryItemType[];
+    featuredProducts: ProductItem[];
 }
 
 const pillars = [
@@ -62,24 +65,24 @@ const pillars = [
         description: 'Katalog produk unggulan masyarakat desa dengan pemesanan langsung via WhatsApp pemilik usaha.',
         href: '/pasar-umkm',
         icon: Store,
-        status: 'Tahap M3',
-        badgeVariant: 'default' as const,
+        status: 'Aktif',
+        badgeVariant: 'success' as const,
     },
     {
         title: 'BUMDes',
         description: 'Etalase unit usaha dan produk unggulan yang dikelola oleh Badan Usaha Milik Desa.',
         href: '/bumdes',
         icon: Landmark,
-        status: 'Tahap M3',
-        badgeVariant: 'default' as const,
+        status: 'Aktif',
+        badgeVariant: 'success' as const,
     },
     {
         title: 'Koperasi Desa Merah Putih',
         description: 'Katalog resmi produk kebutuhan masyarakat yang dijual melalui Koperasi Desa Merah Putih.',
         href: '/kdmp',
         icon: ShoppingBag,
-        status: 'Tahap M3',
-        badgeVariant: 'default' as const,
+        status: 'Aktif',
+        badgeVariant: 'success' as const,
     },
     {
         title: 'Pengaduan Warga',
@@ -98,6 +101,7 @@ export default function Home({
     upcomingAgendas,
     officials,
     latestGallery,
+    featuredProducts,
 }: HomeProps) {
     const villageFull = `${profile.sebutan_desa} ${profile.nama_desa}`;
 
@@ -197,6 +201,29 @@ export default function Home({
             </section>
 
             {/* Berita & Agenda */}
+            {featuredProducts.length > 0 && (
+                <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+                    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                            <h2 className="font-heading text-2xl font-bold text-foreground">Produk Unggulan Desa</h2>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                                Pilihan terbaik dari Pasar UMKM, BUMDes, dan Koperasi Desa Merah Putih.
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <Button asChild variant="outline" size="sm"><Link href="/pasar-umkm">Pasar UMKM</Link></Button>
+                            <Button asChild variant="outline" size="sm"><Link href="/bumdes">BUMDes</Link></Button>
+                            <Button asChild variant="outline" size="sm"><Link href="/kdmp">KDMP</Link></Button>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {featuredProducts.map((product) => (
+                            <ProductCard key={product.id} product={product} showChannelBadge />
+                        ))}
+                    </div>
+                </section>
+            )}
+
             <section className="border-t border-border bg-card">
                 <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-3 lg:px-8">
                     <div className="lg:col-span-2">

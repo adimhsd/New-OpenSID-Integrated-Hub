@@ -229,3 +229,78 @@ export function formatBytes(bytes: number | null | undefined): string {
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+export interface ProductCategoryItem {
+    id: number;
+    name: string;
+    slug: string;
+    urut?: number;
+    is_active?: boolean;
+    products_count?: number;
+}
+
+export interface ProductImageItem {
+    id: number;
+    product_id: number;
+    image_path: string;
+    image_url: string | null;
+    urut: number;
+}
+
+export interface BusinessUnitItem {
+    id: number;
+    owner_user_id: number | null;
+    dusun_id: number | null;
+    dusun?: { id: number; nama: string } | null;
+    owner?: { id: number; name: string; username: string; email: string } | null;
+    type: 'umkm' | 'bumdes' | 'kdmp';
+    channel_label: string;
+    name: string;
+    slug: string;
+    owner_display_name: string | null;
+    description: string | null;
+    address: string | null;
+    whatsapp_number: string;
+    logo_url: string | null;
+    cover_url: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    verification_status: 'pending' | 'approved' | 'rejected' | 'suspended';
+    status_label: string;
+    rejection_reason: string | null;
+    is_active: boolean;
+    public_url: string;
+    products_count?: number;
+}
+
+export interface ProductItem {
+    id: number;
+    business_unit_id: number;
+    business_unit?: BusinessUnitItem;
+    category_id: number | null;
+    category?: { id: number; name: string; slug?: string } | null;
+    name: string;
+    slug: string;
+    description: string | null;
+    price: number;
+    discount_price: number | null;
+    effective_price: number;
+    unit: string;
+    stock_qty: number | null;
+    availability_status: 'available' | 'limited' | 'preorder' | 'out_of_stock';
+    availability_label: string;
+    approval_status: 'pending' | 'approved' | 'rejected';
+    approval_label: string;
+    rejection_reason: string | null;
+    is_featured: boolean;
+    is_active: boolean;
+    wa_click_count: number;
+    views_count: number;
+    primary_image_url: string | null;
+    public_url: string;
+    images?: ProductImageItem[];
+}
+
+export function formatRupiah(amount: number | null | undefined): string {
+    return `Rp${Number(amount ?? 0).toLocaleString('id-ID')}`;
+}

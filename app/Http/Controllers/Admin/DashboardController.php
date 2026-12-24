@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
+use App\Models\BusinessUnit;
 use App\Models\CitizenComplaint;
 use App\Models\Dusun;
+use App\Models\Product;
 use App\Models\PublicDocument;
 use App\Models\Rt;
 use App\Models\Rw;
@@ -47,6 +49,8 @@ class DashboardController extends Controller
                 'articles' => Article::query()->published()->count(),
                 'documents' => PublicDocument::query()->where('is_published', true)->where('ppid_category', '!=', 'dikecualikan')->count(),
                 'pending_complaints' => CitizenComplaint::query()->whereIn('status', ['waiting', 'processing'])->count(),
+                'pending_umkm' => BusinessUnit::query()->where('type', 'umkm')->where('verification_status', 'pending')->count(),
+                'pending_products' => Product::query()->where('approval_status', 'pending')->count(),
             ],
             'roleCounts' => $roleCounts,
             'checklist' => $checklist,

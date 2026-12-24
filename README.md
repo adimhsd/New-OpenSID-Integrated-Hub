@@ -43,7 +43,7 @@ npx tsc --noEmit && npm run build && php artisan test
 - [x] **M0** — Reverse Engineering OpenSID & penyusunan PRD
 - [x] **M1** — Scaffold Laravel 13 + Inertia 3 + React 19, RBAC, Identitas Desa, Wilayah (`dusuns` → `rws` → `rts`), & Manajemen Pengguna
 - [x] **M2** — Portal Pemerintahan Desa & CMS Publik (Profil, SOTK, Berita, Agenda, Galeri, PPID, & Pengaduan Warga)
-- [ ] **M3** — Katalog Terpadu Pasar UMKM, BUMDes & KDMP (Transaksi WhatsApp `wa.me`)
+- [x] **M3** — Katalog Terpadu Pasar UMKM, BUMDes & KDMP (Transaksi WhatsApp `wa.me` + Verifikasi & Moderasi Admin)
 - [ ] **M4** — Master Kependudukan SID & State Machine Mutasi
 - [ ] **M5** — Statistik, Transparansi APBDes, Pembangunan & Bantuan Sosial
 - [ ] **M6** — Layanan Surat Digital PDF & Portal Layanan Mandiri Warga

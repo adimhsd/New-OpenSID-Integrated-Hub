@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AgendaController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\ComplaintController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EconomyModerationController;
 use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\OfficialController;
 use App\Http\Controllers\Admin\PublicDocumentController;
@@ -11,8 +12,11 @@ use App\Http\Controllers\Admin\TerritoryController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VillageProfileController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MerchantWorkspaceController;
 use App\Http\Controllers\PortalController;
+use App\Http\Controllers\UmkmRegistrationController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -31,31 +35,20 @@ Route::post('/pengaduan', [PortalController::class, 'storeComplaint'])
     ->middleware('throttle:5,1')
     ->name('portal.complaints.store');
 
-// Preview kanal publik agar seluruh tautan navigasi aktif (implementasi penuh di M3, M5, & M6)
-Route::get('/pasar-umkm', fn () => Inertia::render('Public/ChannelPlaceholder', [
-    'channel' => 'Pasar UMKM',
-    'description' => 'Sarana promosi dan katalog produk unggulan warga Desa Babakanmulya dengan pemesanan langsung melalui WhatsApp pemilik usaha.',
-    'milestone' => 'Milestone 3 (M3)',
-    'manageUrl' => '/pasar-umkm/kelola',
-    'manageLabel' => 'Kelola UMKM',
-]))->name('pasar-umkm.index');
+// Katalog Terpadu Ekonomi Desa (M3): Pasar UMKM, BUMDes, KDMP + WhatsApp wa.me
+Route::get('/pasar-umkm', [CatalogController::class, 'channelIndex'])->defaults('type', 'umkm')->name('pasar-umkm.index');
+Route::get('/pasar-umkm/toko/{slug}', [CatalogController::class, 'showStore'])->name('pasar-umkm.store');
+Route::get('/pasar-umkm/produk/{slug}', [CatalogController::class, 'showProduct'])->defaults('type', 'umkm')->name('pasar-umkm.product');
 
-Route::get('/bumdes', fn () => Inertia::render('Public/ChannelPlaceholder', [
-    'channel' => 'BUMDes',
-    'description' => 'Katalog resmi unit usaha dan produk unggulan Badan Usaha Milik Desa Babakanmulya dengan pemesanan langsung melalui WhatsApp pengelola.',
-    'milestone' => 'Milestone 3 (M3)',
-    'manageUrl' => '/bumdes/kelola',
-    'manageLabel' => 'Kelola BUMDes',
-]))->name('bumdes.index');
+Route::get('/bumdes', [CatalogController::class, 'channelIndex'])->defaults('type', 'bumdes')->name('bumdes.index');
+Route::get('/bumdes/produk/{slug}', [CatalogController::class, 'showProduct'])->defaults('type', 'bumdes')->name('bumdes.product');
 
-Route::get('/kdmp', fn () => Inertia::render('Public/ChannelPlaceholder', [
-    'channel' => 'Koperasi Desa Merah Putih (KDMP)',
-    'description' => 'Etalase resmi katalog produk Koperasi Desa Merah Putih Desa Babakanmulya dengan pemesanan langsung melalui WhatsApp pengelola.',
-    'milestone' => 'Milestone 3 (M3)',
-    'manageUrl' => '/kdmp/kelola',
-    'manageLabel' => 'Kelola KDMP',
-]))->name('kdmp.index');
+Route::get('/kdmp', [CatalogController::class, 'channelIndex'])->defaults('type', 'kdmp')->name('kdmp.index');
+Route::get('/kdmp/produk/{slug}', [CatalogController::class, 'showProduct'])->defaults('type', 'kdmp')->name('kdmp.product');
 
+Route::get('/pesan-wa/{slug}', [CatalogController::class, 'orderViaWhatsApp'])->name('catalog.order-wa');
+
+// Preview kanal publik M5 & M6
 Route::get('/statistik', fn () => Inertia::render('Public/ChannelPlaceholder', [
     'channel' => 'Statistik Demografi Desa',
     'description' => 'Grafik dan tabel statistik kependudukan real-time berdasarkan kelompok umur, pendidikan, pekerjaan, agama, dan wilayah dusun.',
@@ -88,10 +81,15 @@ Route::get('/layanan-mandiri', fn () => Inertia::render('Public/ChannelPlacehold
     'manageLabel' => null,
 ]))->name('layanan-mandiri.index');
 
-// Autentikasi sesi
+// Autentikasi sesi & pendaftaran mandiri UMKM
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
+
+    Route::get('/pasar-umkm/daftar', [UmkmRegistrationController::class, 'create'])->name('pasar-umkm.register');
+    Route::post('/pasar-umkm/daftar', [UmkmRegistrationController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('pasar-umkm.register.store');
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
@@ -154,6 +152,21 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::put('/pengaduan/{complaint}', [ComplaintController::class, 'update'])->name('complaints.update');
             Route::delete('/pengaduan/{complaint}', [ComplaintController::class, 'destroy'])->name('complaints.destroy');
 
+            // M3 Moderasi Ekonomi Desa (UMKM, BUMDes, KDMP)
+            Route::prefix('ekonomi')->name('economy.')->group(function () {
+                Route::get('/usaha', [EconomyModerationController::class, 'units'])->name('units.index');
+                Route::put('/usaha/{unit}/verifikasi', [EconomyModerationController::class, 'verifyUnit'])->name('units.verify');
+
+                Route::get('/produk', [EconomyModerationController::class, 'products'])->name('products.index');
+                Route::put('/produk/{product}/moderasi', [EconomyModerationController::class, 'moderateProduct'])->name('products.moderate');
+                Route::put('/produk/{product}/unggulan', [EconomyModerationController::class, 'toggleFeatured'])->name('products.featured');
+
+                Route::get('/kategori', [EconomyModerationController::class, 'categories'])->name('categories.index');
+                Route::post('/kategori', [EconomyModerationController::class, 'storeCategory'])->name('categories.store');
+                Route::put('/kategori/{category}', [EconomyModerationController::class, 'updateCategory'])->name('categories.update');
+                Route::delete('/kategori/{category}', [EconomyModerationController::class, 'destroyCategory'])->name('categories.destroy');
+            });
+
             // Khusus Super Admin
             Route::middleware('role:super_admin')->group(function () {
                 Route::get('/pengguna', [UserController::class, 'index'])->name('users.index');
@@ -163,25 +176,22 @@ Route::middleware(['auth', 'active'])->group(function () {
             });
         });
 
-    // Workspace terisolasi per role ekonomi (siap diisi penuh pada M3)
-    Route::get('/pasar-umkm/kelola', fn () => Inertia::render('Portal/WorkspacePlaceholder', [
-        'title' => 'Kelola Pasar UMKM',
-        'subtitle' => 'Ruang kerja pemilik usaha untuk mengelola profil UMKM, katalog produk, foto, stok, dan nomor WhatsApp pemesanan.',
-        'publicUrl' => '/pasar-umkm',
-        'milestone' => 'Milestone 3 (M3)',
-    ]))->middleware('role:umkm_owner|super_admin')->name('workspace.umkm');
-
-    Route::get('/bumdes/kelola', fn () => Inertia::render('Portal/WorkspacePlaceholder', [
-        'title' => 'Kelola BUMDes',
-        'subtitle' => 'Ruang kerja pengelola BUMDes untuk menampilkan produk unggulan dan nomor WhatsApp resmi BUMDes.',
-        'publicUrl' => '/bumdes',
-        'milestone' => 'Milestone 3 (M3)',
-    ]))->middleware('role:bumdes_manager|super_admin')->name('workspace.bumdes');
-
-    Route::get('/kdmp/kelola', fn () => Inertia::render('Portal/WorkspacePlaceholder', [
-        'title' => 'Kelola KDMP (Koperasi Desa Merah Putih)',
-        'subtitle' => 'Ruang kerja pengelola KDMP untuk memperbarui katalog produk koperasi dan nomor WhatsApp pemesanan.',
-        'publicUrl' => '/kdmp',
-        'milestone' => 'Milestone 3 (M3)',
-    ]))->middleware('role:kdmp_manager|super_admin')->name('workspace.kdmp');
+    // Workspace terisolasi per role ekonomi (M3)
+    foreach ([
+        ['prefix' => 'pasar-umkm/kelola', 'type' => 'umkm', 'role' => 'umkm_owner|super_admin', 'name' => 'workspace.umkm'],
+        ['prefix' => 'bumdes/kelola', 'type' => 'bumdes', 'role' => 'bumdes_manager|super_admin', 'name' => 'workspace.bumdes'],
+        ['prefix' => 'kdmp/kelola', 'type' => 'kdmp', 'role' => 'kdmp_manager|super_admin', 'name' => 'workspace.kdmp'],
+    ] as $ws) {
+        Route::prefix($ws['prefix'])
+            ->middleware("role:{$ws['role']}")
+            ->group(function () use ($ws) {
+                Route::get('/', [MerchantWorkspaceController::class, 'index'])->defaults('type', $ws['type'])->name($ws['name']);
+                Route::post('/profil', [MerchantWorkspaceController::class, 'updateProfile'])->defaults('type', $ws['type']);
+                Route::post('/produk', [MerchantWorkspaceController::class, 'storeProduct'])->defaults('type', $ws['type']);
+                Route::post('/produk/{product}', [MerchantWorkspaceController::class, 'updateProduct'])->defaults('type', $ws['type']);
+                Route::put('/produk/{product}/ketersediaan', [MerchantWorkspaceController::class, 'updateAvailability'])->defaults('type', $ws['type']);
+                Route::delete('/produk/foto/{image}', [MerchantWorkspaceController::class, 'destroyImage'])->defaults('type', $ws['type']);
+                Route::delete('/produk/{product}', [MerchantWorkspaceController::class, 'destroyProduct'])->defaults('type', $ws['type']);
+            });
+    }
 });

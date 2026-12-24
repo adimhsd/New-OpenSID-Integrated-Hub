@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\UserRole;
+use App\Models\BusinessUnit;
+use App\Models\Dusun;
+use App\Models\User;
+use App\Models\VillageProfile;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class UmkmRegistrationController extends Controller
+{
+    public function create(): Response
+    {
+        $village = VillageProfile::current();
+
+        return Inertia::render('Public/Catalog/RegisterUmkm', [
+            'dusuns' => Dusun::query()->orderBy('urut')->orderBy('nama')->get(['id', 'nama']),
+        ])->withViewData([
+            'seo' => [
+                'title' => "Daftar Usaha UMKM — {$village->sebutan_desa} {$village->nama_desa}",
+                'description' => 'Daftarkan usaha lokal Anda agar tampil di katalog resmi Pasar UMKM desa.',
+            ],
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+            'business_name' => ['required', 'string', 'max:150'],
+            'whatsapp_number' => ['required', 'string', 'min:8', 'max:30'],
+            'dusun_id' => ['nullable', 'exists:dusuns,id'],
+            'address' => ['nullable', 'string', 'max:300'],
+            'description' => ['nullable', 'string', 'max:1500'],
+        ], [
+            'name.required' => 'Nama pemilik usaha wajib diisi.',
+            'username.unique' => 'Username sudah digunakan, silakan pilih yang lain.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'business_name.required' => 'Nama usaha / toko wajib diisi.',
+            'whatsapp_number.required' => 'Nomor WhatsApp aktif untuk pemesanan wajib diisi.',
+        ]);
+
+        $user = DB::transaction(function () use ($validated) {
+            $user = User::query()->create([
+                'name' => $validated['name'],
+                'username' => $validated['username'],
+                'email' => $validated['email'],
+                'phone' => $validated['whatsapp_number'],
+                'password' => $validated['password'],
+                'is_active' => true,
+            ]);
+            $user->syncRoles([UserRole::UMKM_OWNER->value]);
+
+            BusinessUnit::query()->create([
+                'owner_user_id' => $user->id,
+                'dusun_id' => $validated['dusun_id'] ?? null,
+                'type' => 'umkm',
+                'name' => $validated['business_name'],
+                'slug' => BusinessUnit::uniqueSlug($validated['business_name']),
+                'owner_display_name' => $validated['name'],
+                'description' => $validated['description'] ?? null,
+                'address' => $validated['address'] ?? null,
+                'whatsapp_number' => $validated['whatsapp_number'],
+                'verification_status' => 'pending',
+                'is_active' => true,
+            ]);
+
+            return $user;
+        });
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect('/pasar-umkm/kelola')
+            ->with('success', 'Pendaftaran usaha berhasil! Anda sudah dapat melengkapi profil dan produk sambil menunggu verifikasi Admin Desa.');
+    }
+}

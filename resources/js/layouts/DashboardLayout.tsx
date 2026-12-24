@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import {
     Building2,
     CalendarDays,
+    CheckSquare,
     ExternalLink,
     FileText,
     Images,
@@ -12,9 +13,11 @@ import {
     Menu,
     MessageSquareWarning,
     Newspaper,
+    PackageCheck,
     Settings,
     ShoppingBag,
     Store,
+    Tag,
     UserCog,
     Users,
     UsersRound,
@@ -79,6 +82,9 @@ export function DashboardLayout({
         {
             heading: 'Ekonomi Desa',
             items: [
+                { label: 'Verifikasi Usaha', href: '/admin/ekonomi/usaha', icon: CheckSquare, show: isVillageAdmin },
+                { label: 'Moderasi Produk', href: '/admin/ekonomi/produk', icon: PackageCheck, show: isVillageAdmin },
+                { label: 'Kategori Produk', href: '/admin/ekonomi/kategori', icon: Tag, show: isVillageAdmin },
                 { label: 'Kelola Pasar UMKM', href: '/pasar-umkm/kelola', icon: Store, show: canUmkm },
                 { label: 'Kelola BUMDes', href: '/bumdes/kelola', icon: Landmark, show: canBumdes },
                 { label: 'Kelola KDMP', href: '/kdmp/kelola', icon: ShoppingBag, show: canKdmp },

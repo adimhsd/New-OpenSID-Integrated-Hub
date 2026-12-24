@@ -6,6 +6,7 @@ use App\Models\Agenda;
 use App\Models\Article;
 use App\Models\Dusun;
 use App\Models\GalleryItem;
+use App\Models\Product;
 use App\Models\PublicDocument;
 use App\Models\Rt;
 use App\Models\Rw;
@@ -51,6 +52,14 @@ class HomeController extends Controller
             ->limit(4)
             ->get(['id', 'title', 'album', 'image_path', 'event_date']);
 
+        $featuredProducts = Product::query()
+            ->publiclyVisible()
+            ->with(['businessUnit:id,name,slug,type,dusun_id', 'businessUnit.dusun:id,nama', 'category:id,name,slug', 'images'])
+            ->orderByDesc('is_featured')
+            ->orderByDesc('id')
+            ->limit(6)
+            ->get();
+
         return Inertia::render('Home', [
             'profile' => $village,
             'stats' => [
@@ -70,6 +79,7 @@ class HomeController extends Controller
             'upcomingAgendas' => $upcomingAgendas,
             'officials' => $officials,
             'latestGallery' => $latestGallery,
+            'featuredProducts' => $featuredProducts,
         ])->withViewData([
             'seo' => [
                 'title' => $siteName.' — Portal Resmi Pemerintahan & Ekonomi Desa',
