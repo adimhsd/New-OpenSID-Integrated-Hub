@@ -138,8 +138,8 @@ export default function Documents({
                                                         <Download className="h-4 w-4" aria-hidden="true" />
                                                     </a>
                                                 </Button>
-                                                <Button type="button" size="sm" variant="ghost" onClick={() => openEdit(d)}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
-                                                <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => window.confirm(`Hapus dokumen "${d.title}"?`) && router.delete(`/admin/dokumen/${d.id}`)}>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Edit dokumen ${d.title}`} onClick={() => openEdit(d)}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Hapus dokumen ${d.title}`} className="text-destructive" onClick={() => window.confirm(`Hapus dokumen "${d.title}"?`) && router.delete(`/admin/dokumen/${d.id}`)}>
                                                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                                                 </Button>
                                             </div>

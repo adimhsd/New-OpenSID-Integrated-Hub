@@ -4,7 +4,7 @@ import type { FormEvent } from 'react';
 import * as React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -12,7 +12,12 @@ import { Select } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
-import { formatDateId, type Paginated, type PopulationLookupsType, type ResidentEventItem, type RtOptionItem } from '@/types';
+import { formatDateId, type MonthlyPopulationReportType, type Paginated, type PopulationLookupsType, type ResidentEventItem, type RtOptionItem } from '@/types';
+
+const MONTHS_ID = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
 
 export default function Mutations({
     events,
@@ -21,6 +26,7 @@ export default function Mutations({
     families,
     rts,
     lookups,
+    monthlyReport,
     filters,
 }: {
     events: Paginated<ResidentEventItem>;
@@ -29,7 +35,8 @@ export default function Mutations({
     families: Array<{ id: number; no_kk: string; rt_id: number | null; alamat: string | null }>;
     rts: RtOptionItem[];
     lookups: PopulationLookupsType;
-    filters: { event_type: string; search: string };
+    monthlyReport: MonthlyPopulationReportType;
+    filters: { event_type: string; search: string; tahun: number; bulan: number };
 }) {
     const [search, setSearch] = React.useState(filters.search);
     const [birthOpen, setBirthOpen] = React.useState(false);
@@ -70,8 +77,13 @@ export default function Mutations({
         router.get('/admin/kependudukan/mutasi', {
             event_type: merged.event_type || undefined,
             search: merged.search || undefined,
+            tahun: merged.tahun || undefined,
+            bulan: merged.bulan || undefined,
         }, { preserveState: true, replace: true });
     };
+
+    const currentYear = new Date().getFullYear();
+    const yearOptions = Array.from(new Set([filters.tahun, currentYear, currentYear - 1, currentYear - 2])).sort((a, b) => b - a);
 
     const submitBirth = (e: FormEvent) => {
         e.preventDefault();
@@ -114,9 +126,9 @@ export default function Mutations({
                 >
                     <div className="relative min-w-[200px]">
                         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama / NIK..." className="pl-9" />
+                        <Input aria-label="Cari nama atau NIK penduduk" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama / NIK..." className="pl-9" />
                     </div>
-                    <Select value={filters.event_type} onChange={(e) => applyFilter({ event_type: e.target.value })} className="w-auto min-w-[170px]">
+                    <Select aria-label="Filter jenis peristiwa mutasi" value={filters.event_type} onChange={(e) => applyFilter({ event_type: e.target.value })} className="w-auto min-w-[170px]">
                         <option value="">Semua Peristiwa</option>
                         {lookups.event_types.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                     </Select>
@@ -167,6 +179,74 @@ export default function Mutations({
                                     </TableRow>
                                 ))
                             )}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-1">
+                        <CardTitle className="text-lg">
+                            Laporan Bulanan Kependudukan — {MONTHS_ID[monthlyReport.month - 1]} {monthlyReport.year}
+                        </CardTitle>
+                        <div className="flex flex-wrap gap-2">
+                            <Badge variant="secondary">KK Laki-laki: {monthlyReport.active_families.kk_l}</Badge>
+                            <Badge variant="secondary">KK Perempuan: {monthlyReport.active_families.kk_p}</Badge>
+                            <Badge variant="default">Total KK Aktif: {monthlyReport.active_families.total}</Badge>
+                        </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Select
+                            aria-label="Pilih bulan laporan"
+                            value={String(filters.bulan)}
+                            onChange={(e) => applyFilter({ bulan: Number(e.target.value) })}
+                            className="w-auto min-w-[140px]"
+                        >
+                            {MONTHS_ID.map((label, idx) => (
+                                <option key={label} value={String(idx + 1)}>{label}</option>
+                            ))}
+                        </Select>
+                        <Select
+                            aria-label="Pilih tahun laporan"
+                            value={String(filters.tahun)}
+                            onChange={(e) => applyFilter({ tahun: Number(e.target.value) })}
+                            className="w-auto min-w-[100px]"
+                        >
+                            {yearOptions.map((y) => (
+                                <option key={y} value={String(y)}>{y}</option>
+                            ))}
+                        </Select>
+                    </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                    <Table>
+                        <caption className="sr-only">Rekapitulasi mutasi kependudukan bulanan setara OpenSID</caption>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Perincian</TableHead>
+                                <TableHead className="text-right">WNI L</TableHead>
+                                <TableHead className="text-right">WNI P</TableHead>
+                                <TableHead className="text-right">WNA L</TableHead>
+                                <TableHead className="text-right">WNA P</TableHead>
+                                <TableHead className="text-right">Jumlah L</TableHead>
+                                <TableHead className="text-right">Jumlah P</TableHead>
+                                <TableHead className="text-right">Total</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {monthlyReport.rows.map((row) => (
+                                <TableRow key={row.key} className={row.key === 'awal' || row.key === 'akhir' ? 'bg-muted/40 font-semibold' : undefined}>
+                                    <TableCell>{row.label}</TableCell>
+                                    <TableCell className="text-right tabular-nums">{row.wni_l}</TableCell>
+                                    <TableCell className="text-right tabular-nums">{row.wni_p}</TableCell>
+                                    <TableCell className="text-right tabular-nums">{row.wna_l}</TableCell>
+                                    <TableCell className="text-right tabular-nums">{row.wna_p}</TableCell>
+                                    <TableCell className="text-right tabular-nums">{row.total_l}</TableCell>
+                                    <TableCell className="text-right tabular-nums">{row.total_p}</TableCell>
+                                    <TableCell className="text-right tabular-nums">{row.total}</TableCell>
+                                </TableRow>
+                            ))}
                         </TableBody>
                     </Table>
                 </CardContent>

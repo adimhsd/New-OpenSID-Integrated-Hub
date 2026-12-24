@@ -151,6 +151,12 @@ class PopulationMutationService
             throw ValidationException::withMessages(['event_type' => 'Jenis peristiwa mutasi tidak valid.']);
         }
 
+        if ($resident->status_dasar !== 'hidup') {
+            throw ValidationException::withMessages([
+                'resident_id' => 'Hanya penduduk berstatus Hidup (Aktif) yang dapat dicatat mutasinya.',
+            ]);
+        }
+
         return DB::transaction(function () use ($resident, $eventType, $meta, $actorId) {
             $previousStatus = $resident->status_dasar;
             $resident->update(['status_dasar' => $eventType]);
@@ -192,6 +198,12 @@ class PopulationMutationService
      */
     public function restoreResident(Resident $resident, array $meta, ?int $actorId): ResidentEvent
     {
+        if ($resident->status_dasar === 'hidup') {
+            throw ValidationException::withMessages([
+                'resident' => 'Penduduk ini sudah berstatus Hidup (Aktif).',
+            ]);
+        }
+
         return DB::transaction(function () use ($resident, $meta, $actorId) {
             $previousStatus = $resident->status_dasar;
             $resident->update(['status_dasar' => 'hidup']);

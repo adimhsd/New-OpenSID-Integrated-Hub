@@ -82,8 +82,8 @@ export default function Categories({ categories }: { categories: ProductCategory
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <div className="inline-flex gap-1">
-                                                <Button type="button" size="sm" variant="ghost" onClick={() => openEdit(c)}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
-                                                <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => window.confirm(`Hapus kategori "${c.name}"?`) && router.delete(`/admin/ekonomi/kategori/${c.id}`)}>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Edit kategori ${c.name}`} onClick={() => openEdit(c)}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Hapus kategori ${c.name}`} className="text-destructive" onClick={() => window.confirm(`Hapus kategori "${c.name}"?`) && router.delete(`/admin/ekonomi/kategori/${c.id}`)}>
                                                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                                                 </Button>
                                             </div>

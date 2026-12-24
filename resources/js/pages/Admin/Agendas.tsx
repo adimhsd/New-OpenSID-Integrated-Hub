@@ -107,8 +107,8 @@ export default function Agendas({ agendas }: { agendas: Paginated<AgendaItem> })
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <div className="inline-flex gap-1">
-                                                <Button type="button" size="sm" variant="ghost" onClick={() => openEdit(ag)}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
-                                                <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => window.confirm(`Hapus agenda "${ag.title}"?`) && router.delete(`/admin/agenda/${ag.id}`)}>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Edit agenda ${ag.title}`} onClick={() => openEdit(ag)}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Hapus agenda ${ag.title}`} className="text-destructive" onClick={() => window.confirm(`Hapus agenda "${ag.title}"?`) && router.delete(`/admin/agenda/${ag.id}`)}>
                                                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                                                 </Button>
                                             </div>

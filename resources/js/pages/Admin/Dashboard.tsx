@@ -44,8 +44,8 @@ const roadmap = [
     { code: 'M4', label: 'Master Kependudukan & State Machine Mutasi', status: 'done' },
     { code: 'M5', label: 'Statistik, Transparansi APBDes, Pembangunan & Bantuan', status: 'done' },
     { code: 'M6', label: 'Layanan Surat PDF & Portal Layanan Mandiri', status: 'done' },
-    { code: 'M7', label: 'Testing & Validasi Kesetaraan OpenSID', status: 'next' },
-    { code: 'M8', label: 'Paket Produksi cPanel & Cloudflare', status: 'pending' },
+    { code: 'M7', label: 'Testing & Validasi Kesetaraan OpenSID', status: 'done' },
+    { code: 'M8', label: 'Paket Produksi cPanel & Cloudflare', status: 'next' },
 ];
 
 export default function Dashboard({ stats, roleCounts, checklist }: DashboardProps) {

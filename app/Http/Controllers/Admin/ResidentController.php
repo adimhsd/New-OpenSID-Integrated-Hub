@@ -312,6 +312,10 @@ class ResidentController extends Controller
                 $shdk = strtolower($data['shdk'] ?? 'lainnya');
                 $shdk = array_key_exists($shdk, PopulationLookups::SHDK) ? $shdk : 'lainnya';
 
+                $rawBirth = $data['tanggal_lahir'] ?? '';
+                $birthTs = $rawBirth !== '' ? strtotime($rawBirth) : false;
+                $birthDate = $birthTs !== false ? date('Y-m-d', $birthTs) : '1990-01-01';
+
                 Resident::query()->updateOrCreate(
                     ['nik' => $nik],
                     [
@@ -321,7 +325,7 @@ class ResidentController extends Controller
                         'rt_id' => $rtId,
                         'jenis_kelamin' => $jk,
                         'tempat_lahir' => $data['tempat_lahir'] ?: 'Kuningan',
-                        'tanggal_lahir' => $data['tanggal_lahir'] ?: '1990-01-01',
+                        'tanggal_lahir' => $birthDate,
                         'agama' => strtoupper($data['agama'] ?: 'ISLAM'),
                         'pendidikan' => strtoupper($data['pendidikan'] ?: 'SLTA/SEDERAJAT'),
                         'pekerjaan' => strtoupper($data['pekerjaan'] ?: 'BELUM/TIDAK BEKERJA'),

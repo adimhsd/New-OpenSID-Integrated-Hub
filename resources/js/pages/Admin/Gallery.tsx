@@ -90,8 +90,8 @@ export default function Gallery({
                                     </Badge>
                                 </div>
                                 <div className="flex justify-end gap-1">
-                                    <Button type="button" size="sm" variant="ghost" onClick={() => openEdit(item)}><Pencil className="h-3.5 w-3.5" aria-hidden="true" /></Button>
-                                    <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => window.confirm(`Hapus foto "${item.title}"?`) && router.delete(`/admin/galeri/${item.id}`)}>
+                                    <Button type="button" size="sm" variant="ghost" aria-label={`Edit foto ${item.title}`} onClick={() => openEdit(item)}><Pencil className="h-3.5 w-3.5" aria-hidden="true" /></Button>
+                                    <Button type="button" size="sm" variant="ghost" aria-label={`Hapus foto ${item.title}`} className="text-destructive" onClick={() => window.confirm(`Hapus foto "${item.title}"?`) && router.delete(`/admin/galeri/${item.id}`)}>
                                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                                     </Button>
                                 </div>

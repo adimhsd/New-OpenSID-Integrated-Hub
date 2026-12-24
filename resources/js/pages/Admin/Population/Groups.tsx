@@ -99,8 +99,8 @@ export default function Groups({
                                         <TableCell className="text-right">
                                             <div className="inline-flex gap-1">
                                                 <Button type="button" size="sm" variant="outline" onClick={() => setDetail(g)}><Users className="h-3.5 w-3.5" aria-hidden="true" />Anggota</Button>
-                                                <Button type="button" size="sm" variant="ghost" onClick={() => openEdit(g)}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
-                                                <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => window.confirm(`Hapus kelompok ${g.nama}?`) && router.delete(`/admin/kependudukan/kelompok/${g.id}`)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Edit kelompok ${g.nama}`} onClick={() => openEdit(g)}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Hapus kelompok ${g.nama}`} className="text-destructive" onClick={() => window.confirm(`Hapus kelompok ${g.nama}?`) && router.delete(`/admin/kependudukan/kelompok/${g.id}`)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
                                             </div>
                                         </TableCell>
                                     </TableRow>
@@ -148,7 +148,7 @@ export default function Groups({
                                 {(currentDetail.members ?? []).map((m) => (
                                     <div key={m.id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm">
                                         <div><p className="font-medium">{m.nama}</p><p className="text-xs text-muted-foreground">{m.nik} &middot; {m.pivot?.jabatan ?? 'Anggota'}</p></div>
-                                        <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => router.delete(`/admin/kependudukan/kelompok/${currentDetail.id}/anggota/${m.id}`, { preserveScroll: true })}><UserMinus className="h-4 w-4" aria-hidden="true" /></Button>
+                                        <Button type="button" size="sm" variant="ghost" aria-label={`Hapus ${m.nama} dari kelompok`} className="text-destructive" onClick={() => router.delete(`/admin/kependudukan/kelompok/${currentDetail.id}/anggota/${m.id}`, { preserveScroll: true })}><UserMinus className="h-4 w-4" aria-hidden="true" /></Button>
                                     </div>
                                 ))}
                             </div>

@@ -107,6 +107,7 @@ export default function Articles({
                     <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
                         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                         <Input
+                            aria-label="Cari judul berita"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Cari judul berita..."
@@ -114,6 +115,7 @@ export default function Articles({
                         />
                     </div>
                     <Select
+                        aria-label="Filter kategori berita"
                         value={filters.category_id}
                         onChange={(e) => applyFilter(search, e.target.value)}
                         className="w-auto min-w-[160px]"
@@ -268,6 +270,7 @@ export default function Articles({
                 <DialogContent title="Kelola Kategori Berita">
                     <form onSubmit={handleAddCategory} className="mb-4 flex gap-2">
                         <Input
+                            aria-label="Nama kategori baru"
                             value={catForm.data.name}
                             onChange={(e) => catForm.setData('name', e.target.value)}
                             placeholder="Nama kategori baru"
@@ -283,6 +286,7 @@ export default function Articles({
                                     type="button"
                                     size="sm"
                                     variant="ghost"
+                                    aria-label={`Hapus kategori ${c.name}`}
                                     className="text-destructive"
                                     onClick={() => window.confirm(`Hapus kategori "${c.name}"?`) && router.delete(`/admin/berita/kategori/${c.id}`)}
                                 >

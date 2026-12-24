@@ -79,13 +79,13 @@ export default function Products({
             >
                 <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                    <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama produk..." className="pl-9" />
+                    <Input aria-label="Cari nama produk" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama produk..." className="pl-9" />
                 </div>
-                <Select value={filters.type} onChange={(e) => applyFilter({ type: e.target.value })} className="w-auto min-w-[150px]">
+                <Select aria-label="Filter kanal produk" value={filters.type} onChange={(e) => applyFilter({ type: e.target.value })} className="w-auto min-w-[150px]">
                     <option value="">Semua Kanal</option>
                     {types.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                 </Select>
-                <Select value={filters.status} onChange={(e) => applyFilter({ status: e.target.value })} className="w-auto min-w-[170px]">
+                <Select aria-label="Filter status moderasi produk" value={filters.status} onChange={(e) => applyFilter({ status: e.target.value })} className="w-auto min-w-[170px]">
                     <option value="">Semua Status</option>
                     {statuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                 </Select>

@@ -8,6 +8,7 @@ use App\Models\Resident;
 use App\Models\ResidentEvent;
 use App\Models\Rt;
 use App\Services\PopulationMutationService;
+use App\Support\MonthlyPopulationReport;
 use App\Support\PopulationLookups;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,8 @@ class MutationController extends Controller
     {
         $eventType = trim((string) $request->query('event_type', ''));
         $search = trim((string) $request->query('search', ''));
+        $year = max(2000, min(2100, (int) $request->query('tahun', now()->year)));
+        $month = max(1, min(12, (int) $request->query('bulan', now()->month)));
 
         $events = ResidentEvent::query()
             ->with(['resident:id,nik,nama,status_dasar', 'family:id,no_kk', 'targetFamily:id,no_kk', 'recorder:id,name'])
@@ -53,9 +56,12 @@ class MutationController extends Controller
             'families' => Family::query()->where('is_active', true)->orderBy('no_kk')->get(['id', 'no_kk', 'rt_id', 'alamat']),
             'rts' => $rtOptions,
             'lookups' => PopulationLookups::allForFrontend(),
+            'monthlyReport' => MonthlyPopulationReport::forMonth($year, $month),
             'filters' => [
                 'event_type' => $eventType,
                 'search' => $search,
+                'tahun' => $year,
+                'bulan' => $month,
             ],
         ]);
     }

@@ -611,3 +611,27 @@ export interface VerifiedLetterPublic {
     signer: string | null;
     signer_title: string;
 }
+
+// M7 — Laporan Bulanan Kependudukan (Setara OpenSID)
+export interface MonthlyPopulationRow {
+    key: 'awal' | 'lahir' | 'masuk' | 'mati' | 'pindah' | 'hilang' | 'akhir';
+    label: string;
+    wni_l: number;
+    wni_p: number;
+    wna_l: number;
+    wna_p: number;
+    total_l: number;
+    total_p: number;
+    total: number;
+}
+
+export interface MonthlyPopulationReportType {
+    year: number;
+    month: number;
+    rows: MonthlyPopulationRow[];
+    active_families: {
+        kk_l: number;
+        kk_p: number;
+        total: number;
+    };
+}

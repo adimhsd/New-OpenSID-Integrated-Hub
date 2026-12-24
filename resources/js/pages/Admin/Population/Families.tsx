@@ -133,13 +133,13 @@ export default function Families({
                 >
                     <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
                         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari No. KK, nama kepala..." className="pl-9" />
+                        <Input aria-label="Cari nomor KK atau nama kepala keluarga" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari No. KK, nama kepala..." className="pl-9" />
                     </div>
-                    <Select value={filters.dusun_id} onChange={(e) => applyFilter({ dusun_id: e.target.value })} className="w-auto min-w-[150px]">
+                    <Select aria-label="Filter dusun KK" value={filters.dusun_id} onChange={(e) => applyFilter({ dusun_id: e.target.value })} className="w-auto min-w-[150px]">
                         <option value="">Semua Dusun</option>
                         {dusuns.map((d) => <option key={d.id} value={String(d.id)}>{d.nama}</option>)}
                     </Select>
-                    <Select value={filters.status} onChange={(e) => applyFilter({ status: e.target.value })} className="w-auto min-w-[140px]">
+                    <Select aria-label="Filter status KK" value={filters.status} onChange={(e) => applyFilter({ status: e.target.value })} className="w-auto min-w-[140px]">
                         <option value="active">KK Aktif</option>
                         <option value="inactive">Non-Aktif</option>
                         <option value="all">Semua</option>
@@ -196,8 +196,8 @@ export default function Families({
                                                         Pecah KK
                                                     </Button>
                                                 )}
-                                                <Button type="button" size="sm" variant="ghost" onClick={() => openEdit(f)}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
-                                                <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => window.confirm(`Hapus KK ${f.no_kk}?`) && router.delete(`/admin/kependudukan/keluarga/${f.id}`)}>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Edit KK ${f.no_kk}`} onClick={() => openEdit(f)}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Hapus KK ${f.no_kk}`} className="text-destructive" onClick={() => window.confirm(`Hapus KK ${f.no_kk}?`) && router.delete(`/admin/kependudukan/keluarga/${f.id}`)}>
                                                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                                                 </Button>
                                             </div>
@@ -284,6 +284,7 @@ export default function Families({
                                                     type="button"
                                                     size="sm"
                                                     variant="ghost"
+                                                    aria-label={`Lepas ${m.nama} dari KK`}
                                                     className="text-destructive"
                                                     onClick={() => window.confirm(`Lepas ${m.nama} dari KK ini?`) && router.delete(`/admin/kependudukan/keluarga/${currentDetail.id}/anggota/${m.id}`, { preserveScroll: true })}
                                                 >

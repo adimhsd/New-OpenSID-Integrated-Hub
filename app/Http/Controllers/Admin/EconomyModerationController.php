@@ -56,6 +56,10 @@ class EconomyModerationController extends Controller
             'rejection_reason.required_if' => 'Alasan wajib diisi saat menolak atau menangguhkan usaha.',
         ]);
 
+        if (in_array($unit->type, ['bumdes', 'kdmp'], true) && $validated['verification_status'] !== 'approved') {
+            return back()->with('error', 'Unit usaha resmi desa (BUMDes / KDMP) tidak dapat ditolak atau ditangguhkan.');
+        }
+
         $unit->update([
             'verification_status' => $validated['verification_status'],
             'rejection_reason' => in_array($validated['verification_status'], ['rejected', 'suspended'], true)

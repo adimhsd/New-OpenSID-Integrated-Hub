@@ -96,8 +96,8 @@ export default function Households({
                                         <TableCell className="text-right">
                                             <div className="inline-flex gap-1">
                                                 <Button type="button" size="sm" variant="outline" onClick={() => setDetail(h)}><Users className="h-3.5 w-3.5" aria-hidden="true" />Anggota</Button>
-                                                <Button type="button" size="sm" variant="ghost" onClick={() => openEdit(h)}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
-                                                <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => window.confirm(`Hapus RTM ${h.no_rtm}?`) && router.delete(`/admin/kependudukan/rumah-tangga/${h.id}`)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Edit RTM ${h.no_rtm}`} onClick={() => openEdit(h)}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Hapus RTM ${h.no_rtm}`} className="text-destructive" onClick={() => window.confirm(`Hapus RTM ${h.no_rtm}?`) && router.delete(`/admin/kependudukan/rumah-tangga/${h.id}`)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
                                             </div>
                                         </TableCell>
                                     </TableRow>
@@ -144,7 +144,7 @@ export default function Households({
                                 {(currentDetail.members ?? []).map((m) => (
                                     <div key={m.id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm">
                                         <div><p className="font-medium">{m.nama}</p><p className="text-xs text-muted-foreground">{m.nik} &middot; {m.rtm_hubungan}</p></div>
-                                        <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => router.delete(`/admin/kependudukan/rumah-tangga/${currentDetail.id}/anggota/${m.id}`, { preserveScroll: true })}><UserMinus className="h-4 w-4" aria-hidden="true" /></Button>
+                                        <Button type="button" size="sm" variant="ghost" aria-label={`Lepas ${m.nama} dari RTM`} className="text-destructive" onClick={() => router.delete(`/admin/kependudukan/rumah-tangga/${currentDetail.id}/anggota/${m.id}`, { preserveScroll: true })}><UserMinus className="h-4 w-4" aria-hidden="true" /></Button>
                                     </div>
                                 ))}
                             </div>

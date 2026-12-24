@@ -141,7 +141,8 @@ class MerchantWorkspaceController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ];
 
-        if ($type === 'umkm' && $product->approval_status === 'rejected') {
+        $requeued = $type === 'umkm' && ! $request->user()->hasAnyRole(['super_admin', 'village_admin']);
+        if ($requeued) {
             $data['approval_status'] = 'pending';
             $data['rejection_reason'] = null;
         }
@@ -149,7 +150,12 @@ class MerchantWorkspaceController extends Controller
         $product->update($data);
         $this->storeImages($request, $product);
 
-        return back()->with('success', 'Produk berhasil diperbarui.');
+        return back()->with(
+            'success',
+            $requeued
+                ? 'Produk berhasil diperbarui dan menunggu verifikasi ulang Admin Desa.'
+                : 'Produk berhasil diperbarui.'
+        );
     }
 
     public function updateAvailability(Request $request, Product $product): RedirectResponse

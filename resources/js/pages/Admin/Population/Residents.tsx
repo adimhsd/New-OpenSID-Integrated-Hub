@@ -249,20 +249,20 @@ export default function Residents({
                 >
                     <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
                         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari NIK, Nama, No. KK..." className="pl-9" />
+                        <Input aria-label="Cari NIK, nama, atau nomor KK" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari NIK, Nama, No. KK..." className="pl-9" />
                     </div>
-                    <Select value={filters.status_dasar} onChange={(e) => applyFilter({ status_dasar: e.target.value })} className="w-auto min-w-[160px]">
+                    <Select aria-label="Filter status dasar penduduk" value={filters.status_dasar} onChange={(e) => applyFilter({ status_dasar: e.target.value })} className="w-auto min-w-[160px]">
                         <option value="hidup">Hidup (Aktif)</option>
                         <option value="all">Semua Status</option>
                         {lookups.status_dasar.filter((s) => s.value !== 'hidup').map((s) => (
                             <option key={s.value} value={s.value}>{s.label}</option>
                         ))}
                     </Select>
-                    <Select value={filters.dusun_id} onChange={(e) => applyFilter({ dusun_id: e.target.value })} className="w-auto min-w-[150px]">
+                    <Select aria-label="Filter dusun penduduk" value={filters.dusun_id} onChange={(e) => applyFilter({ dusun_id: e.target.value })} className="w-auto min-w-[150px]">
                         <option value="">Semua Dusun</option>
                         {dusuns.map((d) => <option key={d.id} value={String(d.id)}>{d.nama}</option>)}
                     </Select>
-                    <Select value={filters.jenis_kelamin} onChange={(e) => applyFilter({ jenis_kelamin: e.target.value })} className="w-auto min-w-[130px]">
+                    <Select aria-label="Filter jenis kelamin penduduk" value={filters.jenis_kelamin} onChange={(e) => applyFilter({ jenis_kelamin: e.target.value })} className="w-auto min-w-[130px]">
                         <option value="">Semua JK</option>
                         {lookups.genders.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
                     </Select>

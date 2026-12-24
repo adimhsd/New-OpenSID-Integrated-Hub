@@ -75,9 +75,9 @@ export default function Complaints({
             >
                 <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                    <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari kode tiket, judul, pelapor..." className="pl-9" />
+                    <Input aria-label="Cari kode tiket, judul, atau pelapor" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari kode tiket, judul, pelapor..." className="pl-9" />
                 </div>
-                <Select value={filters.status} onChange={(e) => applyFilter(search, e.target.value)} className="w-auto min-w-[180px]">
+                <Select aria-label="Filter status pengaduan" value={filters.status} onChange={(e) => applyFilter(search, e.target.value)} className="w-auto min-w-[180px]">
                     <option value="">Semua Status</option>
                     {statuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                 </Select>
@@ -134,7 +134,7 @@ export default function Complaints({
                                                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                                                     Tindak Lanjut
                                                 </Button>
-                                                <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => window.confirm(`Hapus pengaduan ${c.ticket_code}?`) && router.delete(`/admin/pengaduan/${c.id}`)}>
+                                                <Button type="button" size="sm" variant="ghost" aria-label={`Hapus pengaduan ${c.ticket_code}`} className="text-destructive" onClick={() => window.confirm(`Hapus pengaduan ${c.ticket_code}?`) && router.delete(`/admin/pengaduan/${c.id}`)}>
                                                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                                                 </Button>
                                             </div>

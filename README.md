@@ -47,5 +47,5 @@ npx tsc --noEmit && npm run build && php artisan test
 - [x] **M4** — Master Kependudukan SID (Penduduk, KK, RTM, Kelompok, State Machine Mutasi & Impor/Ekspor CSV)
 - [x] **M5** — Statistik, Transparansi APBDes, Pembangunan & Bantuan Sosial
 - [x] **M6** — Layanan Surat Digital PDF & Portal Layanan Mandiri Warga
-- [ ] **M7** — Testing & Validasi Kesetaraan OpenSID
+- [x] **M7** — Testing & Validasi Kesetaraan OpenSID
 - [ ] **M8** — Paket Produksi cPanel & Cloudflare
