@@ -104,7 +104,7 @@ export default function Officials({
 
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-muted-foreground">
-                    Kelola susunan Pemerintah Desa, BPD, dan LPM beserta hak penandatanganan surat untuk Milestone 6.
+                    Kelola susunan Pemerintah Desa, BPD, LPM, Karang Taruna, dan PKK beserta hak penandatanganan surat.
                 </p>
                 <Button type="button" onClick={openCreate}>
                     <Plus className="h-4 w-4" aria-hidden="true" />

@@ -136,7 +136,7 @@ export interface OfficialItem {
     id: number;
     name: string;
     jabatan: string;
-    unit: 'pemerintah_desa' | 'bpd' | 'lpm';
+    unit: 'pemerintah_desa' | 'bpd' | 'lpm' | 'karang_taruna' | 'pkk';
     nip: string | null;
     niap: string | null;
     pendidikan: string | null;

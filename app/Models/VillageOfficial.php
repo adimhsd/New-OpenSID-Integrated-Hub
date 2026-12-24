@@ -15,6 +15,8 @@ class VillageOfficial extends Model
         'pemerintah_desa' => 'Pemerintah Desa',
         'bpd' => 'BPD',
         'lpm' => 'LPM',
+        'karang_taruna' => 'Karang Taruna',
+        'pkk' => 'PKK',
     ];
 
     public const SIGNING_ROLES = [

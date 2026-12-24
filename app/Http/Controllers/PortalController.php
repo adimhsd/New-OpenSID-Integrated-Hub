@@ -82,10 +82,12 @@ class PortalController extends Controller
             'pemerintahDesa' => $officials->where('unit', 'pemerintah_desa')->values(),
             'bpd' => $officials->where('unit', 'bpd')->values(),
             'lpm' => $officials->where('unit', 'lpm')->values(),
+            'karangTaruna' => $officials->where('unit', 'karang_taruna')->values(),
+            'pkk' => $officials->where('unit', 'pkk')->values(),
         ])->withViewData([
             'seo' => [
                 'title' => "Pemerintahan & SOTK — {$siteName}",
-                'description' => "Susunan organisasi dan tata kerja perangkat desa, BPD, dan kelembagaan {$siteName}.",
+                'description' => "Susunan organisasi dan tata kerja perangkat desa, BPD, LPM, Karang Taruna, dan PKK {$siteName}.",
                 'image' => $village->logo_url,
                 'url' => route('portal.government'),
                 'type' => 'website',

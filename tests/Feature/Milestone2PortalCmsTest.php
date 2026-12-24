@@ -240,6 +240,31 @@ class Milestone2PortalCmsTest extends TestCase
         ])->assertSessionHas('success');
         $this->assertDatabaseHas('village_officials', ['name' => 'Test Perangkat']);
 
+        $this->actingAs($admin)->post('/admin/perangkat-desa', [
+            'name' => 'Ketua Pemuda Uji',
+            'jabatan' => 'Ketua Karang Taruna',
+            'unit' => 'karang_taruna',
+            'signing_role' => 'none',
+            'is_active' => true,
+        ])->assertSessionHas('success');
+
+        $this->actingAs($admin)->post('/admin/perangkat-desa', [
+            'name' => 'Ketua PKK Uji',
+            'jabatan' => 'Ketua TP PKK',
+            'unit' => 'pkk',
+            'signing_role' => 'none',
+            'is_active' => true,
+        ])->assertSessionHas('success');
+
+        $this->get('/pemerintahan')
+            ->assertOk()
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+                ->component('Public/Government')
+                ->has('karangTaruna', 1)
+                ->where('karangTaruna.0.name', 'Ketua Pemuda Uji')
+                ->has('pkk', 1)
+                ->where('pkk.0.name', 'Ketua PKK Uji'));
+
         $this->actingAs($admin)->post('/admin/berita', [
             'title' => 'Berita Uji Coba M2',
             'content' => 'Isi berita uji coba yang cukup panjang untuk validasi.',
