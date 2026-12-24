@@ -142,9 +142,11 @@ export function DashboardLayout({
     const SidebarNav = () => (
         <div className="flex h-full flex-col">
             <div className="flex h-16 items-center gap-3 border-b border-border px-4">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                    <Building2 className="h-5 w-5" aria-hidden="true" />
-                </div>
+                <img
+                    src="/icons/icon-192.png"
+                    alt="Logo OpenSID Integrated Hub"
+                    className="h-9 w-9 shrink-0 rounded-lg border border-border bg-white object-contain p-0.5"
+                />
                 <div className="min-w-0">
                     <p className="truncate font-heading text-sm font-bold text-foreground">
                         {village.sebutan_desa} {village.nama_desa}

@@ -118,12 +118,16 @@ class Milestone8ProductionReadinessTest extends TestCase
         $this->assertSame('standalone', $manifest['display'] ?? null);
 
         $this->seed(DatabaseSeeder::class);
+        VillageProfile::query()->firstOrFail()->update(['logo_path' => 'desa/custom-logo.webp']);
+        VillageProfile::clearCache();
+
         $this->get('/')
             ->assertOk()
             ->assertSee('<title inertia>OpenSID Integrated Hub | Desa Babakanmulya</title>', false)
             ->assertSee('<link rel="manifest" href="/manifest.json">', false)
             ->assertSee('favicon.ico', false)
-            ->assertSee('apple-touch-icon.png', false)
+            ->assertSee('<link rel="icon" type="image/png" sizes="64x64" href="'.asset('favicon.png').'">', false)
+            ->assertSee('<link rel="apple-touch-icon" sizes="180x180" href="'.asset('apple-touch-icon.png').'">', false)
             ->assertSee('<meta name="apple-mobile-web-app-title" content="OpenSID Integrated Hub">', false);
     }
 }

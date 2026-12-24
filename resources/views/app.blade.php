@@ -35,8 +35,8 @@
     <meta name="twitter:description" content="{{ $seoDescription }}">
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="icon" type="image/png" sizes="64x64" href="{{ $village->logo_url ?: asset('favicon.png') }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ $village->logo_url ?: asset('apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('favicon.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="manifest" href="/manifest.json">
     <meta name="application-name" content="{{ $appName }}">
     <meta name="theme-color" content="#1E40AF">
