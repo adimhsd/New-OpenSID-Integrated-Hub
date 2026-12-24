@@ -104,18 +104,11 @@ class Milestone8ProductionReadinessTest extends TestCase
             'public/icons/icon-192.png',
             'public/icons/icon-512.png',
             'public/icons/icon-maskable-512.png',
-            'public/manifest.json',
             'public/sw.js',
             'public/offline.html',
         ] as $path) {
             $this->assertFileExists(base_path($path), "Berkas wajib tidak ditemukan: {$path}");
         }
-
-        $manifest = json_decode((string) file_get_contents(base_path('public/manifest.json')), true);
-        $this->assertIsArray($manifest);
-        $this->assertSame('OpenSID Integrated Hub', $manifest['name'] ?? null);
-        $this->assertSame('OpenSID Integrated Hub', $manifest['short_name'] ?? null);
-        $this->assertSame('standalone', $manifest['display'] ?? null);
 
         $this->seed(DatabaseSeeder::class);
         VillageProfile::query()->firstOrFail()->update(['logo_path' => 'desa/custom-logo.webp']);
@@ -125,9 +118,27 @@ class Milestone8ProductionReadinessTest extends TestCase
             ->assertOk()
             ->assertSee('<title inertia>OpenSID Integrated Hub | Desa Babakanmulya</title>', false)
             ->assertSee('<link rel="manifest" href="/manifest.json">', false)
+            ->assertSee('<meta name="application-name" content="Desa Babakanmulya">', false)
             ->assertSee('favicon.ico', false)
             ->assertSee('<link rel="icon" type="image/png" sizes="64x64" href="'.asset('favicon.png').'">', false)
             ->assertSee('<link rel="apple-touch-icon" sizes="180x180" href="'.asset('apple-touch-icon.png').'">', false)
-            ->assertSee('<meta name="apple-mobile-web-app-title" content="OpenSID Integrated Hub">', false);
+            ->assertSee('<meta name="apple-mobile-web-app-title" content="Desa Babakanmulya">', false);
+
+        $manifestRes = $this->get('/manifest.json')->assertOk();
+        $this->assertStringStartsWith('application/manifest+json', (string) $manifestRes->headers->get('Content-Type'));
+        $manifestRes
+            ->assertJsonPath('name', 'Desa Babakanmulya')
+            ->assertJsonPath('short_name', 'Desa Babakanmulya')
+            ->assertJsonPath('display', 'standalone')
+            ->assertJsonPath('icons.0.src', '/icons/icon-192.png');
+
+        VillageProfile::query()->firstOrFail()->update(['nama_desa' => 'Sukaraja']);
+        VillageProfile::clearCache();
+
+        $this->get('/manifest.json')
+            ->assertOk()
+            ->assertJsonPath('name', 'Desa Sukaraja')
+            ->assertJsonPath('short_name', 'Desa Sukaraja')
+            ->assertJsonPath('icons.0.src', '/icons/icon-192.png');
     }
 }

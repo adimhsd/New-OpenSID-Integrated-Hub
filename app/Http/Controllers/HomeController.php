@@ -14,6 +14,7 @@ use App\Models\Rt;
 use App\Models\Rw;
 use App\Models\VillageOfficial;
 use App\Models\VillageProfile;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -94,5 +95,48 @@ class HomeController extends Controller
                 'type' => 'website',
             ],
         ]);
+    }
+
+    public function manifest(): JsonResponse
+    {
+        $village = VillageProfile::current();
+        $siteName = trim($village->sebutan_desa.' '.$village->nama_desa);
+
+        return response()->json([
+            'id' => '/',
+            'name' => $siteName,
+            'short_name' => $siteName,
+            'description' => $village->tentang_desa ?: "Portal Pemerintahan {$siteName}, Sistem Informasi Desa (SID), Pasar UMKM, BUMDes, dan Koperasi Desa Merah Putih.",
+            'lang' => 'id-ID',
+            'start_url' => '/',
+            'scope' => '/',
+            'display' => 'standalone',
+            'orientation' => 'portrait-primary',
+            'background_color' => '#FFFFFF',
+            'theme_color' => '#1E40AF',
+            'icons' => [
+                [
+                    'src' => '/icons/icon-192.png',
+                    'sizes' => '192x192',
+                    'type' => 'image/png',
+                    'purpose' => 'any',
+                ],
+                [
+                    'src' => '/icons/icon-512.png',
+                    'sizes' => '512x512',
+                    'type' => 'image/png',
+                    'purpose' => 'any',
+                ],
+                [
+                    'src' => '/icons/icon-maskable-512.png',
+                    'sizes' => '512x512',
+                    'type' => 'image/png',
+                    'purpose' => 'maskable',
+                ],
+            ],
+        ], 200, [
+            'Content-Type' => 'application/manifest+json; charset=utf-8',
+            'Cache-Control' => 'public, max-age=300',
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 }

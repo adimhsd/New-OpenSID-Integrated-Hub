@@ -34,6 +34,8 @@ use Illuminate\Support\Facades\Route;
 
 // Portal Pemerintahan Desa (M2)
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/manifest.json', [HomeController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/manifest.webmanifest', [HomeController::class, 'manifest']);
 Route::get('/profil', [PortalController::class, 'profile'])->name('portal.profile');
 Route::get('/pemerintahan', [PortalController::class, 'government'])->name('portal.government');
 Route::get('/berita', [PortalController::class, 'articles'])->name('portal.articles.index');
